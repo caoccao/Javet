@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Usage: docker build -t sjtucaocao/javet-android:6.0.4 -f docker/android/base.Dockerfile .
+# Usage: docker build -t sjtucaocao/javet-android:6.0.5 -f docker/android/base.Dockerfile .
 
 # Base image for building Javet for Android in the V8 mode
 # Based on .github/workflows/android_v8_build.yml

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 env:
-  JAVET_VERSION: 6.0.4
+  JAVET_VERSION: 6.0.5
   JAVET_NODE_VERSION: 26.13.1
   JAVET_V8_VERSION: 15.8.62.52
   TEMPORAL_VERSION: 0.2.3
