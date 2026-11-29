@@ -105,10 +105,10 @@ RUN echo Node.js build is completed.
 # Prepare Javet Build Environment
 RUN apt-get install --upgrade -qq -y --no-install-recommends openjdk-8-jdk
 ENV JAVA_HOME=/usr/lib/jvm/java-8-openjdk-arm64
-RUN wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip
-RUN unzip -q gradle-8.10.2-bin.zip -d /opt
-RUN rm gradle-8.10.2-bin.zip
-ENV PATH=/opt/gradle-8.10.2/bin:$PATH
+RUN wget https://services.gradle.org/distributions/gradle-8.14.8-bin.zip
+RUN unzip -q gradle-8.14.8-bin.zip -d /opt
+RUN rm gradle-8.14.8-bin.zip
+ENV PATH=/opt/gradle-8.14.8/bin:$PATH
 
 # Shrink
 RUN apt-get clean -y

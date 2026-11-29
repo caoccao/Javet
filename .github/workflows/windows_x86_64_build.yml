@@ -265,7 +265,7 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v5
       with:
-        gradle-version: 8.10.2
+        gradle-version: 8.14.8
 
     - name: Install 7zip
       run: choco install 7zip.install

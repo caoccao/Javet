@@ -70,10 +70,10 @@ RUN wget https://github.com/Kitware/CMake/releases/download/v4.2.3/cmake-4.2.3-l
 ENV PATH="/opt/cmake-4.2.3-linux-x86_64/bin:${PATH}"
 
 # Setup Gradle
-RUN wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip && \
-    unzip -q gradle-8.10.2-bin.zip -d /opt && \
-    rm gradle-8.10.2-bin.zip
-ENV PATH="/opt/gradle-8.10.2/bin:${PATH}"
+RUN wget https://services.gradle.org/distributions/gradle-8.14.8-bin.zip && \
+    unzip -q gradle-8.14.8-bin.zip -d /opt && \
+    rm gradle-8.14.8-bin.zip
+ENV PATH="/opt/gradle-8.14.8/bin:${PATH}"
 
 # Setup Android NDK
 RUN wget https://dl.google.com/android/repository/android-ndk-${ANDROID_NDK_VERSION}-linux.zip && \

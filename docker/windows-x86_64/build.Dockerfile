@@ -252,10 +252,10 @@ RUN mkdir ..\node\deps\icu-tmp && \
 # Install Gradle
 RUN powershell -Command "\
     $ProgressPreference = 'SilentlyContinue'; \
-    Invoke-WebRequest -Uri 'https://services.gradle.org/distributions/gradle-8.10.2-bin.zip' -OutFile 'gradle.zip'; \
+    Invoke-WebRequest -Uri 'https://services.gradle.org/distributions/gradle-8.14.8-bin.zip' -OutFile 'gradle.zip'; \
     Expand-Archive -Path gradle.zip -DestinationPath C:\; \
     Remove-Item gradle.zip"
-RUN setx /M PATH "C:\gradle-8.10.2\bin;%PATH%"
+RUN setx /M PATH "C:\gradle-8.14.8\bin;%PATH%"
 
 # Install 7zip
 RUN choco install -y 7zip

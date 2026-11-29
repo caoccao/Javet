@@ -147,7 +147,7 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v5
       with:
-        gradle-version: 8.10.2
+        gradle-version: 8.14.8
 
     - name: Prepare JNI Libs
       run: |

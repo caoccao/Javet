@@ -241,10 +241,10 @@ RUN mkdir -p ${ROOT}/node/deps/icu-tmp && \
     mv ${ROOT}/Javet/icu-v8/*.dat ${ROOT}/google/v8/third_party/icu/common/
 
 # Install Gradle
-RUN wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip && \
-    unzip gradle-8.10.2-bin.zip -d /opt && \
-    rm gradle-8.10.2-bin.zip
-ENV PATH="/opt/gradle-8.10.2/bin:${PATH}"
+RUN wget https://services.gradle.org/distributions/gradle-8.14.8-bin.zip && \
+    unzip gradle-8.14.8-bin.zip -d /opt && \
+    rm gradle-8.14.8-bin.zip
+ENV PATH="/opt/gradle-8.14.8/bin:${PATH}"
 
 # Build JAR with tests
 RUN cd ${ROOT}/Javet && \
