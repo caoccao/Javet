@@ -2,6 +2,11 @@
 Release Notes 6.0.x
 ===================
 
+6.0.5
+-----
+
+* Upgraded Node.js to ``v26.14.0`` `(2026-11-30) <https://nodejs.org/en/blog/release/v26.14.0>`_
+
 6.0.4
 -----
 
