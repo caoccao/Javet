@@ -17,13 +17,13 @@
 #  -t javet-local \
 #  --build-arg JAVET_REPO=sjtucaocao/javet \
 #  --build-arg JAVET_NODE_VERSION=26.14.0 \
-#  --build-arg JAVET_V8_VERSION=15.8.62.52 \
+#  --build-arg JAVET_V8_VERSION=15.9.128.65 \
 #  --build-arg JAVET_VERSION=6.0.5 \
 #  -f docker/linux-arm64/build_artifact.Dockerfile .
 
 ARG JAVET_REPO=sjtucaocao/javet
 ARG JAVET_NODE_VERSION=26.14.0
-ARG JAVET_V8_VERSION=15.8.62.52
+ARG JAVET_V8_VERSION=15.9.128.65
 ARG JAVET_VERSION=6.0.5
 
 FROM ${JAVET_REPO}:arm64-base-node_${JAVET_NODE_VERSION} as base-node

@@ -6,6 +6,7 @@ Release Notes 6.0.x
 -----
 
 * Upgraded Node.js to ``v26.14.0`` `(2026-11-30) <https://nodejs.org/en/blog/release/v26.14.0>`_
+* Upgraded V8 to ``v15.9.128.65`` (2026-12-08)
 
 6.0.4
 -----

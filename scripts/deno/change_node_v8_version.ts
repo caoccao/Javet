@@ -250,7 +250,7 @@ class ChangeV8Version extends ChangeVersion {
 function main(): number {
   const changeNodeVersion = new ChangeNodeVersion("26.14.0");
   changeNodeVersion.update();
-  const changeV8Version = new ChangeV8Version("15.8.62.52");
+  const changeV8Version = new ChangeV8Version("15.9.128.65");
   changeV8Version.update();
   return 0;
 }

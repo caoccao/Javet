@@ -14,13 +14,13 @@
 # limitations under the License.
 
 # Usage: docker build \
-#  -t sjtucaocao/javet:arm64-base-v8_15.8.62.52 \
+#  -t sjtucaocao/javet:arm64-base-v8_15.9.128.65 \
 #  --build-arg JAVET_REPO=sjtucaocao/javet \
-#  --build-arg JAVET_V8_VERSION=15.8.62.52 \
+#  --build-arg JAVET_V8_VERSION=15.9.128.65 \
 #  -f docker/linux-arm64/base_v8.Dockerfile .
 
 ARG JAVET_REPO=sjtucaocao/javet
-ARG JAVET_V8_VERSION=15.8.62.52
+ARG JAVET_V8_VERSION=15.9.128.65
 ARG TEMPORAL_VERSION=0.2.3
 
 FROM ${JAVET_REPO}:arm64-base-jvm

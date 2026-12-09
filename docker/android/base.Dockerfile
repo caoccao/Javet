@@ -19,7 +19,7 @@
 # Based on .github/workflows/android_v8_build.yml
 
 ARG ANDROID_NDK_VERSION=r30
-ARG JAVET_V8_VERSION=15.8.62.52
+ARG JAVET_V8_VERSION=15.9.128.65
 ARG TEMPORAL_VERSION=0.2.3
 
 # V8 and Javet cross compile Android on x86_64 Linux only.

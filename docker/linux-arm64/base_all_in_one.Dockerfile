@@ -16,7 +16,7 @@
 # Usage: docker build -t sjtucaocao/javet-arm64:6.0.5 -f docker/linux-arm64/base_all_in_one.Dockerfile .
 
 ARG JAVET_NODE_VERSION=26.14.0
-ARG JAVET_V8_VERSION=15.8.62.52
+ARG JAVET_V8_VERSION=15.9.128.65
 ARG TEMPORAL_VERSION=0.2.3
 
 FROM ubuntu:24.04
