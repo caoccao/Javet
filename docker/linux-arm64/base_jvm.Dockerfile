@@ -55,7 +55,7 @@ ENV CXX=/usr/lib/llvm-24/bin/clang++
 
 # Prepare Javet Build Environment
 ENV JAVA_HOME=/usr/lib/jvm/java-8-openjdk-arm64
-RUN wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip \
-	&& unzip -q gradle-8.10.2-bin.zip -d /opt \
-	&& rm gradle-8.10.2-bin.zip
-ENV PATH=/opt/gradle-8.10.2/bin:$PATH
+RUN wget https://services.gradle.org/distributions/gradle-8.14.8-bin.zip \
+	&& unzip -q gradle-8.14.8-bin.zip -d /opt \
+	&& rm gradle-8.14.8-bin.zip
+ENV PATH=/opt/gradle-8.14.8/bin:$PATH

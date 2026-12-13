@@ -200,22 +200,25 @@ os.environ['CXX_host'] = shutil.which("g++")
 /*
  * Temporal needs more than --v8-enable-temporal-support here. Its Rust half,
  * node_crates, is built by cargo, and configure.py pins cargo_rust_target for
- * Windows and macOS x86-64 only. Android keeps the empty default, so cargo
- * builds the crate for the Linux host and the target link rejects it with
+ * Windows and macOS x86-64 only. Android keeps the empty default, which the
+ * cross build cannot work with: node_crates is linked by both toolsets -- the
+ * host tools that link it, mksnapshot by way of v8_base_without_compiler and
+ * v8_initializers, run on the build machine -- so the two toolsets need two
+ * triples. configure.py derives them in get_rust_cross_targets() and crates.gyp
+ * builds the crate once per toolset off cargo_cross_compiling, but only when it
+ * has a triple to start from. Without one configure.py either errors out on
  *
- *   ld.lld: error: .../libnode_crates.a(...rcgu.o) is incompatible with
- *   aarch64linux
+ *   Cross compilation with bundled Temporal requires CARGO_BUILD_TARGET.
  *
- * aarch64linux there is the emulation ld is producing rather than anything
- * about the host: the link is right and the objects in the archive are the
- * x86-64 ones. The empty triple shows up in the path as well, as the doubled
- * separator in obj/gen//release.
+ * or, when Temporal was not explicitly asked for, quietly drops it.
  *
- * android_configure.py cannot supply the triple through GYP_DEFINES, which is
- * where it would naturally go. configure.py writes cargo_rust_target into
- * config.gypi as a plain assignment, gyp pulls config.gypi in with -I, and an
- * included file's variables overwrite a -D from the command line. So the triple
- * has to come from configure.py itself.
+ * GYP_DEFINES, where android_configure.py would naturally put it, is no help:
+ * configure.py writes cargo_rust_target into config.gypi as a plain assignment,
+ * gyp pulls config.gypi in with -I, and an included file's variables overwrite
+ * a -D from the command line. CARGO_BUILD_TARGET in the environment does reach
+ * get_rust_cross_targets(), but then the triple hangs off whatever environment
+ * android-configure happens to run in, so pin it in configure.py instead, next
+ * to the other flavors.
  *
  * rustc needs no linker on top of this: node_crates is a staticlib, so it
  * archives its objects instead of linking them, and none of the vendored crates
@@ -246,185 +249,6 @@ const ANDROID_CONFIGURE_PY_CARGO_RUST_TARGET: Patch = {
     }[target_arch]
 `,
       applied: `if flavor == 'android':`,
-    },
-  ],
-};
-
-/*
- * crates.gyp derives a single archive path from cargo_rust_target and hands it
- * to both toolsets of node_crates. That holds until the build cross compiles:
- * --cross-compiling turns on want_separate_host_toolset, and the host tools
- * that link the archive -- mksnapshot, by way of v8_base_without_compiler and
- * v8_initializers -- run on the build machine. Pinning the triple on its own
- * therefore only moves the failure from the target link to the host one.
- *
- * Build the crate once per toolset instead. The target toolset cross compiles
- * to cargo_rust_target while the host toolset keeps the native build, and cargo
- * already files those under <target-dir>/<triple>/ and <target-dir>/, so the
- * two archives never collide.
- *
- * _toolset can be read this early because gyp splits the toolsets before the
- * early phase, and reading it early is what the fix needs: link_settings are
- * published to the dependents before target_conditions are evaluated, so the
- * usual target_conditions form would leave the reference unresolved in
- * mksnapshot. A conditions block nested inside variables lands the value in
- * time for both link_settings and the action.
- */
-const ANDROID_CRATES_GYP_TOOLSET: Patch = {
-  file: "deps/crates/crates.gyp",
-  reason: "Build node_crates per toolset so that the host tools keep a native archive",
-  os: [OS.Android],
-  replacements: [
-    {
-      from: `        ['cargo_rust_target!=""', {
-          'variables': {
-            'cargo_build_flags': ['--target', '<(cargo_rust_target)'],
-          }
-        }],
-        ['OS=="win"', {
-          'variables': {
-            'node_crates_libpath': '<(SHARED_INTERMEDIATE_DIR)/$(Platform)/release/node_crates.lib',
-          },
-        }, {
-          'variables': {
-            'node_crates_libpath': '<(SHARED_INTERMEDIATE_DIR)/<(cargo_rust_target)/release/<(STATIC_LIB_PREFIX)node_crates<(STATIC_LIB_SUFFIX)',
-          },
-        }],
-`,
-      to: `        ['cargo_rust_target!=""', {
-          'variables': {
-            'cargo_target_flags': ['--target', '<(cargo_rust_target)'],
-          }
-        }, {
-          'variables': {
-            'cargo_target_flags': [],
-          }
-        }],
-        ['OS=="win"', {
-          'variables': {
-            'node_crates_libpath': '<(SHARED_INTERMEDIATE_DIR)/$(Platform)/release/node_crates.lib',
-            'node_crates_libpath_host': '<(SHARED_INTERMEDIATE_DIR)/$(Platform)/release/node_crates.lib',
-          },
-        }, {
-          'variables': {
-            'node_crates_libpath': '<(SHARED_INTERMEDIATE_DIR)/<(cargo_rust_target)/release/<(STATIC_LIB_PREFIX)node_crates<(STATIC_LIB_SUFFIX)',
-            'node_crates_libpath_host': '<(SHARED_INTERMEDIATE_DIR)/release/<(STATIC_LIB_PREFIX)node_crates<(STATIC_LIB_SUFFIX)',
-          },
-        }],
-`,
-    },
-    {
-      from: `        ['OS=="win"', {
-          'variables': {
-            'node_crates_libpath': '<(SHARED_INTERMEDIATE_DIR)/$(Platform)/debug/node_crates.lib',
-          },
-        }, {
-          'variables': {
-            'node_crates_libpath': '<(SHARED_INTERMEDIATE_DIR)/<(cargo_rust_target)/debug/<(STATIC_LIB_PREFIX)node_crates<(STATIC_LIB_SUFFIX)',
-          },
-        }],
-`,
-      to: `        ['cargo_rust_target!=""', {
-          'variables': {
-            'cargo_target_flags': ['--target', '<(cargo_rust_target)'],
-          }
-        }, {
-          'variables': {
-            'cargo_target_flags': [],
-          }
-        }],
-        ['OS=="win"', {
-          'variables': {
-            'node_crates_libpath': '<(SHARED_INTERMEDIATE_DIR)/$(Platform)/debug/node_crates.lib',
-            'node_crates_libpath_host': '<(SHARED_INTERMEDIATE_DIR)/$(Platform)/debug/node_crates.lib',
-          },
-        }, {
-          'variables': {
-            'node_crates_libpath': '<(SHARED_INTERMEDIATE_DIR)/<(cargo_rust_target)/debug/<(STATIC_LIB_PREFIX)node_crates<(STATIC_LIB_SUFFIX)',
-            'node_crates_libpath_host': '<(SHARED_INTERMEDIATE_DIR)/debug/<(STATIC_LIB_PREFIX)node_crates<(STATIC_LIB_SUFFIX)',
-          },
-        }],
-`,
-    },
-    {
-      from: `      'target_name': 'node_crates',
-      'type': 'none',
-      'toolsets': ['host', 'target'],
-      'hard_dependency': 1,
-      'sources': [
-`,
-      to: `      'target_name': 'node_crates',
-      'type': 'none',
-      'toolsets': ['host', 'target'],
-      'hard_dependency': 1,
-      'variables': {
-        'conditions': [
-          ['_toolset=="host"', {
-            'node_crates_lib': '<(node_crates_libpath_host)',
-            'node_crates_target_flags': [],
-          }, {
-            'node_crates_lib': '<(node_crates_libpath)',
-            'node_crates_target_flags': ['<@(cargo_target_flags)'],
-          }],
-        ],
-      },
-      'sources': [
-`,
-      applied: `'node_crates_lib': '<(node_crates_libpath_host)',`,
-    },
-    {
-      from: `      'link_settings': {
-        'libraries': [
-          '<(node_crates_libpath)',
-        ],
-`,
-      to: `      'link_settings': {
-        'libraries': [
-          '<(node_crates_lib)',
-        ],
-`,
-    },
-    {
-      from: `              'action': [
-                '<(python)',
-                'cargo_build.py',
-                '$(Platform)',
-                '<(SHARED_INTERMEDIATE_DIR)',
-                '<@(cargo_build_flags)',
-                '--frozen',
-              ],
-`,
-      to: `              'action': [
-                '<(python)',
-                'cargo_build.py',
-                '$(Platform)',
-                '<(SHARED_INTERMEDIATE_DIR)',
-                '<@(cargo_build_flags)',
-                '<@(node_crates_target_flags)',
-                '--frozen',
-              ],
-`,
-    },
-    {
-      from: `              'outputs': [
-                '<(node_crates_libpath)'
-              ],
-              'action': [
-                '<(cargo)',
-                'rustc',
-                '<@(cargo_build_flags)',
-                '--frozen',
-`,
-      to: `              'outputs': [
-                '<(node_crates_lib)'
-              ],
-              'action': [
-                '<(cargo)',
-                'rustc',
-                '<@(cargo_build_flags)',
-                '<@(node_crates_target_flags)',
-                '--frozen',
-`,
     },
   ],
 };
@@ -577,7 +401,6 @@ const PATCHES: readonly Patch[] = [
   V8_TLS_MODEL_LOCAL_HEAP,
   ANDROID_CONFIGURE_PY,
   ANDROID_CONFIGURE_PY_CARGO_RUST_TARGET,
-  ANDROID_CRATES_GYP_TOOLSET,
   androidConfigurePyIntl(false),
   androidConfigurePyIntl(true),
   ANDROID_CONFIGURE_PY_ARM_FPU,

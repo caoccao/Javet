@@ -77,7 +77,7 @@ The Android build is split into a base image and a build image. The base image b
 
     git clone https://github.com/caoccao/Javet.git
     cd Javet
-    docker build -t sjtucaocao/javet-android:6.0.4 -f docker/android/base.Dockerfile .
+    docker build -t sjtucaocao/javet-android:6.0.5 -f docker/android/base.Dockerfile .
     docker build -f docker/android/build.Dockerfile .
 
 .. note::

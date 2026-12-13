@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
 
 env:
-  JAVET_NODE_VERSION: 26.13.1
-  JAVET_V8_VERSION: 15.8.62.52
-  JAVET_VERSION: 6.0.4
+  JAVET_NODE_VERSION: 26.14.0
+  JAVET_V8_VERSION: 15.9.128.65
+  JAVET_VERSION: 6.0.5
   TEMPORAL_VERSION: 0.2.3
   ROOT: /Users/runner/work/Javet
 
@@ -220,7 +220,7 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v5
       with:
-        gradle-version: 8.10.2
+        gradle-version: 8.14.8
 
     - name: Download Javet Node i18n
       uses: actions/download-artifact@v7

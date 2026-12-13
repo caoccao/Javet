@@ -16,7 +16,7 @@
 # Usage: docker build -t javet-android:local -f docker/android/build.Dockerfile .
 
 # The base image is built by docker/android/base.Dockerfile.
-FROM --platform=linux/amd64 sjtucaocao/javet-android:6.0.4
+FROM --platform=linux/amd64 sjtucaocao/javet-android:6.0.5
 WORKDIR /
 
 # Copy Javet

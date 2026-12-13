@@ -13,10 +13,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Usage: docker build -t sjtucaocao/javet-arm64:6.0.4 -f docker/linux-arm64/base_all_in_one.Dockerfile .
+# Usage: docker build -t sjtucaocao/javet-arm64:6.0.5 -f docker/linux-arm64/base_all_in_one.Dockerfile .
 
-ARG JAVET_NODE_VERSION=26.13.1
-ARG JAVET_V8_VERSION=15.8.62.52
+ARG JAVET_NODE_VERSION=26.14.0
+ARG JAVET_V8_VERSION=15.9.128.65
 ARG TEMPORAL_VERSION=0.2.3
 
 FROM ubuntu:24.04
@@ -105,10 +105,10 @@ RUN echo Node.js build is completed.
 # Prepare Javet Build Environment
 RUN apt-get install --upgrade -qq -y --no-install-recommends openjdk-8-jdk
 ENV JAVA_HOME=/usr/lib/jvm/java-8-openjdk-arm64
-RUN wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip
-RUN unzip -q gradle-8.10.2-bin.zip -d /opt
-RUN rm gradle-8.10.2-bin.zip
-ENV PATH=/opt/gradle-8.10.2/bin:$PATH
+RUN wget https://services.gradle.org/distributions/gradle-8.14.8-bin.zip
+RUN unzip -q gradle-8.14.8-bin.zip -d /opt
+RUN rm gradle-8.14.8-bin.zip
+ENV PATH=/opt/gradle-8.14.8/bin:$PATH
 
 # Shrink
 RUN apt-get clean -y

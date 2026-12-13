@@ -15,7 +15,7 @@ I personally recommend IntelliJ IDEA.
 Gradle
 ======
 
-For now, Gradle v7.2 + Kotlin DSL constructs the build system.
+Javet uses Gradle 8.14.8 with the Kotlin DSL.
 
 Node.js
 =================

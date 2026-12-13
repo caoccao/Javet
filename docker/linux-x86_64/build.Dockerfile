@@ -13,15 +13,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Usage: docker build -t sjtucaocao/javet-linux-x86_64:6.0.4 -f docker/linux-x86_64/build.Dockerfile .
+# Usage: docker build -t sjtucaocao/javet-linux-x86_64:6.0.5 -f docker/linux-x86_64/build.Dockerfile .
 
 # Multi-stage Dockerfile for building Javet on Linux x86_64
 # Based on .github/workflows/linux_x86_64_build.yml
 
 # Build arguments
-ARG JAVET_NODE_VERSION=26.13.1
-ARG JAVET_V8_VERSION=15.8.62.52
-ARG JAVET_VERSION=6.0.4
+ARG JAVET_NODE_VERSION=26.14.0
+ARG JAVET_V8_VERSION=15.9.128.65
+ARG JAVET_VERSION=6.0.5
 ARG TEMPORAL_VERSION=0.2.3
 
 ###########################################
@@ -241,10 +241,10 @@ RUN mkdir -p ${ROOT}/node/deps/icu-tmp && \
     mv ${ROOT}/Javet/icu-v8/*.dat ${ROOT}/google/v8/third_party/icu/common/
 
 # Install Gradle
-RUN wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip && \
-    unzip gradle-8.10.2-bin.zip -d /opt && \
-    rm gradle-8.10.2-bin.zip
-ENV PATH="/opt/gradle-8.10.2/bin:${PATH}"
+RUN wget https://services.gradle.org/distributions/gradle-8.14.8-bin.zip && \
+    unzip gradle-8.14.8-bin.zip -d /opt && \
+    rm gradle-8.14.8-bin.zip
+ENV PATH="/opt/gradle-8.14.8/bin:${PATH}"
 
 # Build JAR with tests
 RUN cd ${ROOT}/Javet && \

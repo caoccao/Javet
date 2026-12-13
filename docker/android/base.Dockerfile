@@ -13,13 +13,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Usage: docker build -t sjtucaocao/javet-android:6.0.4 -f docker/android/base.Dockerfile .
+# Usage: docker build -t sjtucaocao/javet-android:6.0.5 -f docker/android/base.Dockerfile .
 
 # Base image for building Javet for Android in the V8 mode
 # Based on .github/workflows/android_v8_build.yml
 
 ARG ANDROID_NDK_VERSION=r30
-ARG JAVET_V8_VERSION=15.8.62.52
+ARG JAVET_V8_VERSION=15.9.128.65
 ARG TEMPORAL_VERSION=0.2.3
 
 # V8 and Javet cross compile Android on x86_64 Linux only.
@@ -70,10 +70,10 @@ RUN wget https://github.com/Kitware/CMake/releases/download/v4.2.3/cmake-4.2.3-l
 ENV PATH="/opt/cmake-4.2.3-linux-x86_64/bin:${PATH}"
 
 # Setup Gradle
-RUN wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip && \
-    unzip -q gradle-8.10.2-bin.zip -d /opt && \
-    rm gradle-8.10.2-bin.zip
-ENV PATH="/opt/gradle-8.10.2/bin:${PATH}"
+RUN wget https://services.gradle.org/distributions/gradle-8.14.8-bin.zip && \
+    unzip -q gradle-8.14.8-bin.zip -d /opt && \
+    rm gradle-8.14.8-bin.zip
+ENV PATH="/opt/gradle-8.14.8/bin:${PATH}"
 
 # Setup Android NDK
 RUN wget https://dl.google.com/android/repository/android-ndk-${ANDROID_NDK_VERSION}-linux.zip && \

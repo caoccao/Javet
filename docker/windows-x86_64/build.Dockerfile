@@ -25,15 +25,15 @@
 #   3. Restart docker
 
 # set DOCKER_DEFAULT_PLATFORM=windows/amd64
-# Usage: docker build -t sjtucaocao/javet-windows-x86_64:6.0.4 -m 8G -f docker/windows-x86_64/build.Dockerfile .
+# Usage: docker build -t sjtucaocao/javet-windows-x86_64:6.0.5 -m 8G -f docker/windows-x86_64/build.Dockerfile .
 
 # Multi-stage Dockerfile for building Javet on Windows x86_64
 # Based on .github/workflows/windows_x86_64_build.yml
 
 # Build arguments
-ARG JAVET_NODE_VERSION=26.13.1
-ARG JAVET_V8_VERSION=15.8.62.52
-ARG JAVET_VERSION=6.0.4
+ARG JAVET_NODE_VERSION=26.14.0
+ARG JAVET_V8_VERSION=15.9.128.65
+ARG JAVET_VERSION=6.0.5
 ARG TEMPORAL_VERSION=0.2.3
 
 ###########################################
@@ -252,10 +252,10 @@ RUN mkdir ..\node\deps\icu-tmp && \
 # Install Gradle
 RUN powershell -Command "\
     $ProgressPreference = 'SilentlyContinue'; \
-    Invoke-WebRequest -Uri 'https://services.gradle.org/distributions/gradle-8.10.2-bin.zip' -OutFile 'gradle.zip'; \
+    Invoke-WebRequest -Uri 'https://services.gradle.org/distributions/gradle-8.14.8-bin.zip' -OutFile 'gradle.zip'; \
     Expand-Archive -Path gradle.zip -DestinationPath C:\; \
     Remove-Item gradle.zip"
-RUN setx /M PATH "C:\gradle-8.10.2\bin;%PATH%"
+RUN setx /M PATH "C:\gradle-8.14.8\bin;%PATH%"
 
 # Install 7zip
 RUN choco install -y 7zip

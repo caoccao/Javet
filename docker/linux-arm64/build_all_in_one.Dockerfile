@@ -16,7 +16,7 @@
 # Usage: docker build -t javet:local -f docker/linux-arm64/build_all_in_one.Dockerfile .
 
 # The base image is built by docker/linux-arm64/base_all_in_one.Dockerfile.
-FROM sjtucaocao/javet-arm64:6.0.4
+FROM sjtucaocao/javet-arm64:6.0.5
 WORKDIR /
 
 # Copy Javet

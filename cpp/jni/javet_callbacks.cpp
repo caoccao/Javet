@@ -112,8 +112,13 @@ namespace Javet {
         }
 
         void JavetFunctionCallback(const v8::FunctionCallbackInfo<v8::Value>& info) noexcept {
+#ifdef ENABLE_NODE
+            auto callbackData = info.Data();
+#else
+            auto callbackData = info.DataV2().As<v8::Value>();
+#endif
             auto javetCallbackContextReference = reinterpret_cast<JavetCallbackContextReference*>(
-                info.Data().As<v8::BigInt>()->Int64Value());
+                callbackData.As<v8::BigInt>()->Int64Value());
             javetCallbackContextReference->CallFunction(info);
         }
 
@@ -203,8 +208,14 @@ namespace Javet {
         void JavetPropertyGetterCallback(
             V8LocalName propertyName,
             const v8::PropertyCallbackInfo<v8::Value>& info) noexcept {
+#ifdef ENABLE_NODE
+            auto callbackData = info.Data();
+#else
+            auto callbackData = info.DataV2().As<v8::Value>();
+#endif
             auto javetCallbackContextReference = reinterpret_cast<JavetCallbackContextReference*>(
-                info.Data().As<v8::Array>()->Get(info.GetIsolate()->GetCurrentContext(), 0).ToLocalChecked().As<v8::BigInt>()->Int64Value());
+                callbackData.As<v8::Array>()->Get(info.GetIsolate()->GetCurrentContext(), 0)
+                    .ToLocalChecked().As<v8::BigInt>()->Int64Value());
             javetCallbackContextReference->CallPropertyGetter(propertyName, info);
         }
 
@@ -213,11 +224,14 @@ namespace Javet {
             V8LocalValue propertyValue,
 #ifdef ENABLE_NODE
             const v8::PropertyCallbackInfo<void>& info) noexcept {
+            auto callbackData = info.Data();
 #else
             const v8::PropertyCallbackInfo<v8::Boolean>& info) noexcept {
+            auto callbackData = info.DataV2().As<v8::Value>();
 #endif
             reinterpret_cast<Javet::Callback::JavetCallbackContextReference*>(
-                info.Data().As<v8::Array>()->Get(info.GetIsolate()->GetCurrentContext(), 1).ToLocalChecked().As<v8::BigInt>()->Int64Value())
+                callbackData.As<v8::Array>()->Get(info.GetIsolate()->GetCurrentContext(), 1)
+                    .ToLocalChecked().As<v8::BigInt>()->Int64Value())
                 ->CallPropertySetter(propertyName, propertyValue, info);
         }
 
