@@ -705,7 +705,7 @@ namespace Javet {
                 v8PlatformPointer, &errors, args, execArgs);
             if (!nodeCommonSetup) {
                 LOG_ERROR("CreateForSnapshotting failed with " << errors.size() << " error(s).");
-                for (auto& error : errors) {
+                for ([[maybe_unused]] auto& error : errors) {
                     LOG_ERROR("    " << error);
                 }
                 return false;

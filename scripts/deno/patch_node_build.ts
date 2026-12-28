@@ -169,6 +169,24 @@ const V8_TLS_MODEL_LOCAL_HEAP: Patch = {
 };
 
 /*
+ * Temporal's node_crates pulls in Rust's standard library. On Windows,
+ * WaitOnAddress, WakeByAddressSingle and WakeByAddressAll are resolved by
+ * Synchronization.lib, which must be linked by consumers such as mksnapshot.
+ */
+const WINDOWS_CRATES_GYP_SYNCHRONIZATION: Patch = {
+  file: "deps/crates/crates.gyp",
+  reason: "Link Synchronization.lib for Rust's Windows synchronization functions",
+  os: [OS.Windows],
+  replacements: [
+    {
+      from: "'-luserenv'",
+      to: "'-lsynchronization', '-luserenv'",
+      applied: "'-lsynchronization'",
+    },
+  ],
+};
+
+/*
  * The Android NDK toolchain only provides a cross compiler, so the host
  * toolchain has to be pointed at the system GCC. CC_host carries a second
  * meaning: gyp's CrossCompileRequested() keys off it, and that is what splits
@@ -399,6 +417,7 @@ const PATCHES: readonly Patch[] = [
   CONFIGURE_PY_GDBJIT,
   V8_TLS_MODEL,
   V8_TLS_MODEL_LOCAL_HEAP,
+  WINDOWS_CRATES_GYP_SYNCHRONIZATION,
   ANDROID_CONFIGURE_PY,
   ANDROID_CONFIGURE_PY_CARGO_RUST_TARGET,
   androidConfigurePyIntl(false),

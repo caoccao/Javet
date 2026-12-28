@@ -153,6 +153,7 @@ namespace perfetto {
 #pragma comment(lib, "Iphlpapi.lib")
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "synchronization.lib")
 #pragma comment(lib, "Psapi.lib")
 #pragma comment(lib, "User32.lib")
 #pragma comment(lib, "Userenv.lib")
