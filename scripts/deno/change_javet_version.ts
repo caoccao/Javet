@@ -252,7 +252,7 @@ class ChangeJavetVersion {
 }
 
 function main(): number {
-  const changeJavetVersion = new ChangeJavetVersion("6.0.5");
+  const changeJavetVersion = new ChangeJavetVersion("6.0.6");
   changeJavetVersion.update();
   return 0;
 }
