@@ -411,6 +411,19 @@ public final class V8Internal {
     }
 
     /**
+     * Gets the script metadata of a V8 function.
+     *
+     * @param iV8ValueFunction the V8 value function
+     * @return the script metadata, or null if unavailable
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    public IV8ValueFunction.ScriptMetadata functionGetScriptMetadata(IV8ValueFunction iV8ValueFunction)
+            throws JavetException {
+        return v8Runtime.functionGetScriptMetadata(iV8ValueFunction);
+    }
+
+    /**
      * Gets the script source of a V8 function.
      *
      * @param iV8ValueFunction the V8 value function

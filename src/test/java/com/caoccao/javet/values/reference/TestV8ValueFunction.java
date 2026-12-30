@@ -1812,6 +1812,83 @@ public class TestV8ValueFunction extends BaseTestJavetRuntime {
     }
 
     @Test
+    public void testGetScriptMetadata() throws JavetException {
+        String codeString = "function add(left, right) { return left + right; }\n" +
+                "  function subtract(left, right) { return left - right; }\n" +
+                "[add, subtract];";
+        IV8Executor iV8Executor = v8Runtime.getExecutor(codeString);
+        iV8Executor.getV8ScriptOrigin()
+                .setResourceName("arithmetic.js")
+                .setResourceLineOffset(5)
+                .setResourceColumnOffset(3);
+        try (V8ValueArray v8ValueArray = iV8Executor.execute();
+             V8ValueFunction addFunction = v8ValueArray.get(0);
+             V8ValueFunction subtractFunction = v8ValueArray.get(1)) {
+            IV8ValueFunction.ScriptMetadata addMetadata = addFunction.getScriptMetadata();
+            IV8ValueFunction.ScriptMetadata subtractMetadata = subtractFunction.getScriptMetadata();
+            assertNotNull(addMetadata);
+            assertNotNull(subtractMetadata);
+            assertTrue(addMetadata.getScriptId() > 0);
+            assertEquals(addMetadata.getScriptId(), subtractMetadata.getScriptId());
+            assertEquals("arithmetic.js", addMetadata.getScriptName());
+            assertEquals("arithmetic.js", subtractMetadata.getScriptName());
+            assertEquals(5, addMetadata.getLineNumber());
+            assertEquals(3 + "function add".length(), addMetadata.getColumnNumber());
+            assertEquals(codeString.indexOf('('), addMetadata.getStartPosition());
+            assertEquals(6, subtractMetadata.getLineNumber());
+            assertEquals("  function subtract".length(), subtractMetadata.getColumnNumber());
+            assertEquals(codeString.lastIndexOf('('), subtractMetadata.getStartPosition());
+        }
+    }
+
+    @Test
+    public void testGetScriptMetadataForUnnamedScript() throws JavetException {
+        String codeString = "/* \uD83C\uDF0D */ () => 42";
+        IV8ValueFunction.ScriptMetadata scriptMetadata;
+        try (V8ValueFunction v8ValueFunction = v8Runtime.getExecutor(codeString).execute()) {
+            scriptMetadata = v8ValueFunction.getScriptMetadata();
+        }
+        assertNotNull(scriptMetadata);
+        assertNull(scriptMetadata.getScriptName());
+        assertTrue(scriptMetadata.getScriptId() > 0);
+        assertEquals(0, scriptMetadata.getLineNumber());
+        assertEquals(codeString.indexOf('('), scriptMetadata.getColumnNumber());
+        assertEquals(codeString.indexOf('('), scriptMetadata.getStartPosition());
+    }
+
+    @Test
+    public void testGetScriptMetadataForWrappedFunction() throws JavetException {
+        IV8Executor iV8Executor = v8Runtime.getExecutor("return 42;");
+        iV8Executor.getV8ScriptOrigin().setResourceName("wrapped.js");
+        try (V8ValueFunction v8ValueFunction = iV8Executor.compileV8ValueFunction()) {
+            IV8ValueFunction.ScriptMetadata scriptMetadata = v8ValueFunction.getScriptMetadata();
+            assertNotNull(scriptMetadata);
+            assertEquals("wrapped.js", scriptMetadata.getScriptName());
+            assertEquals(v8ValueFunction.getScriptSource().getStartPosition(), scriptMetadata.getStartPosition());
+        }
+    }
+
+    @Test
+    public void testGetScriptMetadataIgnoresSourceURL() throws JavetException {
+        IV8Executor iV8Executor = v8Runtime.getExecutor("() => 42;\n//# sourceURL=override.js");
+        iV8Executor.getV8ScriptOrigin().setResourceName("original.js");
+        try (V8ValueFunction v8ValueFunction = iV8Executor.execute()) {
+            IV8ValueFunction.ScriptMetadata scriptMetadata = v8ValueFunction.getScriptMetadata();
+            assertNotNull(scriptMetadata);
+            assertEquals("original.js", scriptMetadata.getScriptName());
+        }
+    }
+
+    @Test
+    public void testGetScriptMetadataWithoutScript() throws JavetException {
+        for (String codeString : new String[]{"JSON.stringify", "(() => 42).bind(null)"}) {
+            try (V8ValueFunction v8ValueFunction = v8Runtime.getExecutor(codeString).execute()) {
+                assertNull(v8ValueFunction.getScriptMetadata(), codeString);
+            }
+        }
+    }
+
+    @Test
     public void testIntStream() throws JavetException {
         IJavetAnonymous anonymous = new IJavetAnonymous() {
             @V8Function

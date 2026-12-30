@@ -495,6 +495,17 @@ public interface IV8Native {
             boolean includeGlobalVariables, boolean includeScopeTypeGlobal);
 
     /**
+     * Get the script metadata of a Function.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the V8 value handle
+     * @param v8ValueType     the V8 value type
+     * @return the script metadata, or null if unavailable
+     * @since 6.0.6
+     */
+    Object functionGetScriptMetadata(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    /**
      * Get the script source object of a Function.
      *
      * @param v8RuntimeHandle the V8 runtime handle

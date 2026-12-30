@@ -175,6 +175,9 @@ namespace Javet {
         jclass jclassJavetScriptingError;
         jmethodID jmethodIDJavetScriptingErrorConstructor;
 
+        jclass jclassIV8ValueFunctionScriptMetadata;
+        jmethodID jmethodIDIV8ValueFunctionScriptMetadataConstructor;
+
         jclass jclassIV8ValueFunctionScriptSource;
         jmethodID jmethodIDIV8ValueFunctionScriptSourceConstructor;
         jmethodID jmethodIDIV8ValueFunctionScriptGetCode;
@@ -573,6 +576,9 @@ namespace Javet {
 
             jniInitializer.FindGlobalClass(jclassJavetScriptingError, "com/caoccao/javet/exceptions/JavetScriptingError");
             jniInitializer.GetMethodID(jmethodIDJavetScriptingErrorConstructor, jclassJavetScriptingError, "<init>", "(Lcom/caoccao/javet/values/V8Value;Ljava/lang/String;Ljava/lang/String;IIIII)V");
+
+            jniInitializer.FindGlobalClass(jclassIV8ValueFunctionScriptMetadata, "com/caoccao/javet/values/reference/IV8ValueFunction$ScriptMetadata");
+            jniInitializer.GetMethodID(jmethodIDIV8ValueFunctionScriptMetadataConstructor, jclassIV8ValueFunctionScriptMetadata, "<init>", "(Ljava/lang/String;IIII)V");
 
             jniInitializer.FindGlobalClass(jclassIV8ValueFunctionScriptSource, "com/caoccao/javet/values/reference/IV8ValueFunction$ScriptSource");
             jniInitializer.GetMethodID(jmethodIDIV8ValueFunctionScriptSourceConstructor, jclassIV8ValueFunctionScriptSource, "<init>", "(Ljava/lang/String;II)V");

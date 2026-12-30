@@ -388,6 +388,47 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_functionGetSco
     return v8Runtime->SafeToExternalV8Value(jniEnv, v8Isolate, v8Context, v8LocalArray);
 }
 
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_functionGetScriptMetadata
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle, jint v8ValueType) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    if (!v8LocalValue->IsFunction()) {
+        return nullptr;
+    }
+    auto v8LocalFunction = v8LocalValue.As<v8::Function>();
+    const int scriptId = v8LocalFunction->ScriptId();
+    if (scriptId == v8::UnboundScript::kNoScriptId) {
+        return nullptr;
+    }
+    const int startPosition = v8LocalFunction->GetScriptStartPosition();
+    auto scriptLocation = startPosition < 0 ? v8::Location(-1, -1) : v8LocalFunction->GetScriptLocation();
+#ifdef ENABLE_NODE
+    // Node.js lacks Function::GetScriptName(). GetScriptOrigin() would prefer a sourceURL override.
+    auto v8InternalIsolate = reinterpret_cast<V8InternalIsolate*>(v8Isolate);
+    auto v8InternalFunction = Javet::Converter::ToV8InternalJSFunction(v8LocalValue);
+    auto v8InternalScript = v8::internal::Cast<V8InternalScript>(v8InternalFunction->shared()->script());
+    auto v8LocalScriptName = v8::Utils::ToLocal(v8::internal::handle(v8InternalScript->name(), v8InternalIsolate));
+#else
+    auto v8LocalScriptName = v8LocalFunction->GetScriptName();
+#endif
+    jstring scriptName = nullptr;
+    if (v8LocalScriptName->IsString()) {
+        scriptName = Javet::Converter::ToJavaStringFromV8String(jniEnv, v8Isolate, v8LocalScriptName);
+        if (scriptName == nullptr) {
+            return nullptr;
+        }
+    }
+    jobject scriptMetadata = jniEnv->NewObject(
+        Javet::Converter::jclassIV8ValueFunctionScriptMetadata,
+        Javet::Converter::jmethodIDIV8ValueFunctionScriptMetadataConstructor,
+        scriptName,
+        scriptId,
+        scriptLocation.GetLineNumber(),
+        scriptLocation.GetColumnNumber(),
+        startPosition);
+    DELETE_LOCAL_REF(jniEnv, scriptName);
+    return scriptMetadata;
+}
+
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_functionGetScriptSource
 (JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle, jint v8ValueType) {
     RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);

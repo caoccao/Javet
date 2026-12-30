@@ -174,6 +174,9 @@ class V8Native implements IV8Native {
             boolean includeGlobalVariables, boolean includeScopeTypeGlobal);
 
     @Override
+    public native Object functionGetScriptMetadata(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    @Override
     public native Object functionGetScriptSource(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override

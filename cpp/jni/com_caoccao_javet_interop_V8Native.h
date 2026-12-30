@@ -329,6 +329,14 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_functionGetSco
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    functionGetScriptMetadata
+ * Signature: (JJI)Ljava/lang/Object;
+ */
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_functionGetScriptMetadata
+  (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    functionGetScriptSource
  * Signature: (JJI)Ljava/lang/Object;
  */

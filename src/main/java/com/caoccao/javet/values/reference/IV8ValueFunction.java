@@ -446,6 +446,16 @@ public interface IV8ValueFunction extends IV8Cacheable, IV8ValueObject {
     ScopeInfos getScopeInfos(GetScopeInfosOptions options) throws JavetException;
 
     /**
+     * Gets the function's script identity and source location without copying the script source.
+     * The returned snapshot remains valid after the function is closed.
+     *
+     * @return the script metadata, or {@code null} if V8 has no script for this function
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    ScriptMetadata getScriptMetadata() throws JavetException;
+
+    /**
      * Gets {@link ScriptSource}.
      * <p>
      * A user-defined JavaScript function is part of a script from start position to end position.
@@ -868,6 +878,88 @@ public interface IV8ValueFunction extends IV8Cacheable, IV8ValueObject {
          */
         public int size() {
             return scopeInfos.size();
+        }
+    }
+
+    /**
+     * Immutable script metadata for a V8 function.
+     *
+     * @since 6.0.6
+     */
+    final class ScriptMetadata {
+        private final int columnNumber;
+        private final int lineNumber;
+        private final int scriptId;
+        private final String scriptName;
+        private final int startPosition;
+
+        /**
+         * Creates a snapshot of the function's script metadata.
+         *
+         * @param scriptName    the original script resource name, or {@code null} if unavailable
+         * @param scriptId      the script ID assigned by V8
+         * @param lineNumber    the zero-based line number
+         * @param columnNumber  the zero-based column number
+         * @param startPosition the zero-based start position in the script
+         * @since 6.0.6
+         */
+        public ScriptMetadata(String scriptName, int scriptId, int lineNumber, int columnNumber, int startPosition) {
+            this.scriptName = scriptName;
+            this.scriptId = scriptId;
+            this.lineNumber = lineNumber;
+            this.columnNumber = columnNumber;
+            this.startPosition = startPosition;
+        }
+
+        /**
+         * Gets the function's starting column, including the resource column offset on the first line.
+         *
+         * @return the zero-based column number, or -1 if unavailable
+         * @since 6.0.6
+         */
+        public int getColumnNumber() {
+            return columnNumber;
+        }
+
+        /**
+         * Gets the function's starting line, including the resource line offset.
+         *
+         * @return the zero-based line number, or -1 if unavailable
+         * @since 6.0.6
+         */
+        public int getLineNumber() {
+            return lineNumber;
+        }
+
+        /**
+         * Gets the ID shared by functions from the same script.
+         *
+         * @return the script ID assigned by V8
+         * @since 6.0.6
+         */
+        public int getScriptId() {
+            return scriptId;
+        }
+
+        /**
+         * Gets the original script resource name, ignoring {@code //# sourceURL} directives.
+         *
+         * @return the script name, or {@code null} if unavailable
+         * @since 6.0.6
+         */
+        public String getScriptName() {
+            return scriptName;
+        }
+
+        /**
+         * Gets the function's start position in the script, independent of resource offsets.
+         * For a named function declaration, V8 starts at the opening parenthesis of the parameter list.
+         *
+         * @return the zero-based UTF-16 offset in the script, or -1 if unavailable
+         * @since 6.0.6
+         */
+        public int getStartPosition() {
+            return startPosition;
         }
     }
 

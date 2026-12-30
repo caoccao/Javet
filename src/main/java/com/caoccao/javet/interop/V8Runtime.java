@@ -1512,6 +1512,20 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     }
 
     /**
+     * Gets the script metadata of a V8 function.
+     *
+     * @param iV8ValueFunction the V8 value function
+     * @return the script metadata, or null if unavailable
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    @SuppressWarnings("RedundantThrows")
+    IV8ValueFunction.ScriptMetadata functionGetScriptMetadata(IV8ValueFunction iV8ValueFunction) throws JavetException {
+        return (IV8ValueFunction.ScriptMetadata) v8Native.functionGetScriptMetadata(
+                handle, iV8ValueFunction.getHandle(), iV8ValueFunction.getType().getId());
+    }
+
+    /**
      * Gets script source from a function.
      *
      * @param iV8ValueFunction the V8 value function

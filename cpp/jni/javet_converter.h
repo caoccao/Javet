@@ -58,6 +58,9 @@ namespace Javet {
         extern jclass jclassByteBuffer;
         extern jclass jclassString;
 
+        extern jclass jclassIV8ValueFunctionScriptMetadata;
+        extern jmethodID jmethodIDIV8ValueFunctionScriptMetadataConstructor;
+
         extern jclass jclassIV8ValueFunctionScriptSource;
         extern jmethodID jmethodIDIV8ValueFunctionScriptSourceConstructor;
         extern jmethodID jmethodIDIV8ValueFunctionScriptGetCode;

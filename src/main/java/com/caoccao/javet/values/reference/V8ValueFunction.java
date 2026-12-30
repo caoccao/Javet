@@ -170,6 +170,11 @@ public class V8ValueFunction extends V8ValueObject implements IV8ValueFunction {
     }
 
     @Override
+    public ScriptMetadata getScriptMetadata() throws JavetException {
+        return checkV8Runtime().getV8Internal().functionGetScriptMetadata(this);
+    }
+
+    @Override
     public ScriptSource getScriptSource() throws JavetException {
         if (getJSFunctionType().isUserDefined()) {
             return checkV8Runtime().getV8Internal().functionGetScriptSource(this);
