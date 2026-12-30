@@ -17,6 +17,7 @@
 package com.caoccao.javet.values.reference;
 
 import com.caoccao.javet.annotations.*;
+import com.caoccao.javet.enums.V8PropertyAttribute;
 import com.caoccao.javet.enums.V8ValueInternalType;
 import com.caoccao.javet.enums.V8ValueSymbolType;
 import com.caoccao.javet.enums.V8ValueType;
@@ -558,6 +559,14 @@ public class V8ValueObject extends V8ValueReference implements IV8ValueObject {
         try (V8VirtualValue virtualKey = new V8VirtualValue(
                 checkV8Runtime(), OBJECT_CONVERTER, Objects.requireNonNull(key))) {
             return v8Runtime.getV8Internal().objectGetProperty(this, virtualKey.get());
+        }
+    }
+
+    @Override
+    public EnumSet<V8PropertyAttribute> getPropertyAttributes(Object key) throws JavetException {
+        try (V8VirtualValue virtualKey = new V8VirtualValue(
+                checkV8Runtime(), OBJECT_CONVERTER, Objects.requireNonNull(key))) {
+            return v8Runtime.getV8Internal().objectGetPropertyAttributes(this, virtualKey.get());
         }
     }
 

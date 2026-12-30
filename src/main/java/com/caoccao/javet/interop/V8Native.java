@@ -486,6 +486,10 @@ class V8Native implements IV8Native {
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
     @Override
+    public native int objectGetPropertyAttributes(
+            long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
+
+    @Override
     public native Object objectGetPropertyNames(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override

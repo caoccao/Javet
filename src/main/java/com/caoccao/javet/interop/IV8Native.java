@@ -1542,6 +1542,19 @@ public interface IV8Native {
     Object objectGetProperty(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
     /**
+     * Get the attributes of an own or inherited property.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the V8 value handle
+     * @param v8ValueType     the V8 value type
+     * @param key             the property key
+     * @param keyType         the key type
+     * @return the V8 property attribute bit mask, or -1 if the property is absent
+     * @since 6.0.6
+     */
+    int objectGetPropertyAttributes(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
+
+    /**
      * Get all property names of an Object including inherited ones.
      *
      * @param v8RuntimeHandle the V8 runtime handle

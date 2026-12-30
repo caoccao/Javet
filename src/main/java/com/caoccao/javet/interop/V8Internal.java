@@ -19,6 +19,7 @@ package com.caoccao.javet.interop;
 import com.caoccao.javet.annotations.CheckReturnValue;
 import com.caoccao.javet.enums.JSFunctionType;
 import com.caoccao.javet.enums.JSScopeType;
+import com.caoccao.javet.enums.V8PropertyAttribute;
 import com.caoccao.javet.enums.V8ValueInternalType;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.interop.callback.JavetCallbackContext;
@@ -26,6 +27,7 @@ import com.caoccao.javet.values.V8Value;
 import com.caoccao.javet.values.primitive.*;
 import com.caoccao.javet.values.reference.*;
 
+import java.util.EnumSet;
 import java.util.Objects;
 
 /**
@@ -1210,6 +1212,20 @@ public final class V8Internal {
     @CheckReturnValue
     public <T extends V8Value> T objectGetProperty(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
         return v8Runtime.objectGetProperty(iV8ValueObject, key);
+    }
+
+    /**
+     * Gets the attributes of an own or inherited property.
+     *
+     * @param iV8ValueObject the V8 value object
+     * @param key            the property key
+     * @return the property attributes, or {@code null} if the property is absent
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    public EnumSet<V8PropertyAttribute> objectGetPropertyAttributes(IV8ValueObject iV8ValueObject, V8Value key)
+            throws JavetException {
+        return v8Runtime.objectGetPropertyAttributes(iV8ValueObject, key);
     }
 
     /**

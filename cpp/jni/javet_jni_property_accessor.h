@@ -128,6 +128,15 @@ namespace Javet {
             jint keyType,
             jbooleanArray primitiveFlags) noexcept;
 
+        [[nodiscard]] jint getObjectPropertyAttributes(
+            JNIEnv* jniEnv,
+            V8Runtime* v8Runtime,
+            const V8LocalContext& v8Context,
+            V8LocalValue v8LocalValue,
+            jint v8ValueType,
+            jobject key,
+            jint keyType) noexcept;
+
         [[nodiscard]] jstring getObjectString(
             JNIEnv* jniEnv,
             V8Runtime* v8Runtime,

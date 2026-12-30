@@ -1041,6 +1041,14 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_objectGetPrope
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    objectGetPropertyAttributes
+ * Signature: (JJILjava/lang/Object;I)I
+ */
+JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_objectGetPropertyAttributes
+  (JNIEnv *, jobject, jlong, jlong, jint, jobject, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    objectGetPropertyNames
  * Signature: (JJI)Ljava/lang/Object;
  */

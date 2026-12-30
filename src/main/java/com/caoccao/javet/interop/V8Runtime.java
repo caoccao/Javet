@@ -104,6 +104,13 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
      */
     protected static final String ERROR_HANDLE_MUST_BE_VALID = "Handle must be valid.";
     /**
+     * The property key must belong to this V8 runtime.
+     *
+     * @since 6.0.6
+     */
+    protected static final String ERROR_PROPERTY_KEY_MUST_BELONG_TO_THIS_V8_RUNTIME =
+            "Property key must belong to this V8 runtime.";
+    /**
      * The constant ERROR_SYMBOL_DESCRIPTION_CANNOT_BE_EMPTY.
      *
      * @since 2.2.0
@@ -3091,6 +3098,27 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     <T extends V8Value> T objectGetProperty(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
         return (T) v8Native.objectGetProperty(
                 handle, iV8ValueObject.getHandle(), iV8ValueObject.getType().getId(), key, V8ValueUtils.getV8ValueTypeId(key));
+    }
+
+    /**
+     * Gets the attributes of an own or inherited property.
+     *
+     * @param iV8ValueObject the V8 value object
+     * @param key            the property key
+     * @return the property attributes, or {@code null} if the property is absent
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    EnumSet<V8PropertyAttribute> objectGetPropertyAttributes(IV8ValueObject iV8ValueObject, V8Value key)
+            throws JavetException {
+        if (key instanceof V8ValueReference && ((V8ValueReference) key).checkV8Runtime() != this) {
+            throw new IllegalArgumentException(ERROR_PROPERTY_KEY_MUST_BELONG_TO_THIS_V8_RUNTIME);
+        }
+        int attributes = v8Native.objectGetPropertyAttributes(
+                handle, iV8ValueObject.getHandle(), iV8ValueObject.getType().getId(),
+                key, V8ValueUtils.getV8ValueTypeId(key));
+        return attributes < 0 ? null : IEnumBitset.getEnumSet(
+                attributes, V8PropertyAttribute.class, V8PropertyAttribute.None);
     }
 
     /**
