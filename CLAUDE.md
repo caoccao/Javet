@@ -125,6 +125,6 @@ deno run --allow-all generate_args_gn.ts         # regenerate scripts/v8/gn/*.gn
   - Put Android-only code inside `/* if defined ANDROID … /* end if */`; the script activates it by closing the comment.
   - The script also comments out a fixed list of imports (`javax.management.*`, `java.lang.management.*`) and rewrites `.getParameterCount()` for Android.
 - **Javadoc**: every public type and member gets Javadoc with `@since <version>`.
-- **License header**: every source file starts with the Apache 2.0 header `Copyright (c) 2021-2026. caoccao.com Sam Cao`.
+- **License header**: every source file starts with the Apache 2.0 header `Copyright (c) 2021-2027. caoccao.com Sam Cao`.
 - **Closing V8 values**: `V8Value`, `V8Runtime` and engines implement `IJavetClosable`. Use try-with-resources, and never leak references in tests (see [Testing](#testing)).
 - **Commit subjects**: use an emoji plus a conventional type, e.g. `🐛 fix: …`, `🐳 chore: …`, `🦄 refactor: …`, `📃 docs: …`.

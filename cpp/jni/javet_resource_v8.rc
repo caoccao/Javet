@@ -81,7 +81,7 @@ BEGIN
             VALUE "FileDescription", "caoccao.com"
             VALUE "FileVersion", "6.0.6.0"
             VALUE "InternalName", "libjavet-v8-windows-x86_64.v.6.0.6.dll"
-            VALUE "LegalCopyright", "Copyright (c) 2021-2024."
+            VALUE "LegalCopyright", "Copyright (c) 2021-2027."
             VALUE "OriginalFilename", "libjavet-v8-windows-x86_64.v.6.0.6.dll"
             VALUE "ProductName", "Javet Windows"
             VALUE "ProductVersion", "6.0.6.0"
