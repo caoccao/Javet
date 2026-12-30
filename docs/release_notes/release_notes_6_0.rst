@@ -15,6 +15,7 @@ Release Notes 6.0.x
 * Added ``V8ValueFunction.getScriptMetadata()`` to retrieve the script ID, original resource name, line, column, and start position without copying the script source
 * Added ``getCachedDataState()`` to ``V8Script``, ``V8Module``, and ``V8ValueFunction`` to report whether cached data was omitted, accepted, or rejected
 * Added ``V8ValueArrayBuffer.copyArrayBufferBytes()`` to copy byte ranges natively between buffers of the same kind in both modes and between ``ArrayBuffer`` and ``SharedArrayBuffer`` in V8 mode
+* Added ``V8HeapStatistics.getTotalAllocatedBytes()`` to report cumulative heap allocations in bytes since isolate creation in both V8 and Node.js modes
 
 6.0.5
 -----

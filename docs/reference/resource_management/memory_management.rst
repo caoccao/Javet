@@ -245,6 +245,8 @@ V8 exposes quite a few statistics for applications to analyze the memory usage, 
 .. image:: ../../resources/images/statistics_v8_heap_statistics.png
     :alt: V8 Heap Statistics
 
+To estimate how many bytes V8 allocated during an operation, take two heap statistics snapshots from the same isolate and call ``after.minus(before).getTotalAllocatedBytes()``. The counter includes allocations that garbage collection has already reclaimed. Use ``getUsedHeapSize()`` to check current heap usage.
+
 .. image:: ../../resources/images/statistics_v8_shared_memory_statistics.png
     :alt: V8 Shared Memory Statistics
 

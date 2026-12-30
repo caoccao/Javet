@@ -162,7 +162,7 @@ namespace Javet {
                 "(Lcom/caoccao/javet/enums/V8AllocationSpace;)Lcom/caoccao/javet/interop/monitoring/V8HeapSpaceStatistics;");
 
             jniInitializer.FindGlobalClass(jclassV8HeapStatistics, "com/caoccao/javet/interop/monitoring/V8HeapStatistics");
-            jniInitializer.GetMethodID(jmethodIDV8HeapStatisticsConstructor, jclassV8HeapStatistics, "<init>", "(JJJJJJJJJJJJJJ)V");
+            jniInitializer.GetMethodID(jmethodIDV8HeapStatisticsConstructor, jclassV8HeapStatistics, "<init>", "(JJJJJJJJJJJJJJJ)V");
 
             jniInitializer.FindGlobalClass(jclassV8Host, "com/caoccao/javet/interop/V8Host");
             jniInitializer.GetStaticMethodID(jmethodIDV8HostGetNextV8StatisticsRequestId, jclassV8Host, "getNextV8StatisticsRequestId", "()J");
@@ -239,6 +239,7 @@ namespace Javet {
                     static_cast<jlong>(result.number_of_detached_contexts()),
                     static_cast<jlong>(result.number_of_native_contexts()),
                     static_cast<jlong>(result.peak_malloced_memory()),
+                    static_cast<jlong>(result.total_allocated_bytes()),
                     static_cast<jlong>(result.total_available_size()),
                     static_cast<jlong>(result.total_global_handles_size()),
                     static_cast<jlong>(result.total_heap_size()),
