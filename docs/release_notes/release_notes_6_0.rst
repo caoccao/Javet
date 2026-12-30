@@ -6,6 +6,7 @@ Release Notes 6.0.x
 -----
 
 * Upgraded Node.js to ``v26.15.1`` `(2026-12-17) <https://nodejs.org/en/blog/release/v26.15.1>`_
+* Upgraded V8 to ``v16.0.141.32`` (2026-12-23)
 * Upgraded Visual Studio 2026 to `v18.13.2 <https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes#18.13.2>`_
 * Fixed a regression in Node.js mode where ``V8Runtime.await()`` blocked ``V8ValueFunction.call()`` on other threads
 
