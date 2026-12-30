@@ -1601,6 +1601,14 @@ JNIEXPORT jstring JNICALL Java_com_caoccao_javet_interop_V8Native_toString
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    typedArrayCopyContents
+ * Signature: (JJI)[B
+ */
+JNIEXPORT jbyteArray JNICALL Java_com_caoccao_javet_interop_V8Native_typedArrayCopyContents
+  (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    unlockV8Runtime
  * Signature: (J)Z
  */

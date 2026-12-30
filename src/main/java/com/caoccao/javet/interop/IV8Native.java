@@ -30,6 +30,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param allow           whether to allow code generation from strings
+     * @since 0.8.0
      */
     void allowCodeGenerationFromStrings(long v8RuntimeHandle, boolean allow);
 
@@ -39,6 +40,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param length          the length of the array buffer
      * @return the result
+     * @since 2.2.0
      */
     Object arrayBufferCreate(long v8RuntimeHandle, int length);
 
@@ -48,6 +50,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param byteBuffer      the byte buffer
      * @return the result
+     * @since 2.2.0
      */
     Object arrayBufferCreate(long v8RuntimeHandle, ByteBuffer byteBuffer);
 
@@ -56,6 +59,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the result
+     * @since 2.2.0
      */
     Object arrayCreate(long v8RuntimeHandle);
 
@@ -66,6 +70,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the length
+     * @since 2.2.0
      */
     int arrayGetLength(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -75,6 +80,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8AwaitMode     the V8 await mode
      * @return true if successful
+     * @since 2.0.4
      */
     boolean await(long v8RuntimeHandle, int v8AwaitMode);
 
@@ -88,6 +94,7 @@ public interface IV8Native {
      * @param startIndex      the start index
      * @param endIndex        the end index
      * @return the number of items processed
+     * @since 2.2.0
      */
     int batchArrayGet(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -104,6 +111,7 @@ public interface IV8Native {
      * @param v8ValueValues   the V8 value values
      * @param length          the length
      * @return the number of items processed
+     * @since 5.0.10
      */
     int batchObjectGet(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -115,6 +123,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param booleanValue    the boolean value
      * @return the result
+     * @since 3.0.4
      */
     Object booleanObjectCreate(long v8RuntimeHandle, boolean booleanValue);
 
@@ -125,6 +134,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object booleanObjectValueOf(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -132,11 +142,13 @@ public interface IV8Native {
      * Cancel a pending terminate execution request.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 5.0.2
      */
     void cancelTerminateExecution(long v8RuntimeHandle);
 
     /**
      * Clear internal statistics.
+     * @since 0.8.3
      */
     void clearInternalStatistic();
 
@@ -146,6 +158,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
+     * @since 0.8.0
      */
     void clearWeak(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -157,6 +170,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param referenceCopy   whether to create a reference copy
      * @return the result
+     * @since 2.0.2
      */
     Object cloneV8Value(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, boolean referenceCopy);
 
@@ -165,6 +179,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if the runtime is closed, false if it is already closing or closed
+     * @since 5.0.10
      */
     boolean closeV8Runtime(long v8RuntimeHandle);
 
@@ -176,6 +191,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param index           the index
      * @return the result
+     * @since 2.0.1
      */
     Object contextGet(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, int index);
 
@@ -186,6 +202,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the length
+     * @since 2.0.1
      */
     int contextGetLength(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -197,6 +214,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param contextTypeId   the context type ID
      * @return true if the context matches the type
+     * @since 2.0.1
      */
     boolean contextIsContextType(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, int contextTypeId);
 
@@ -208,6 +226,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param length          the length
      * @return true if successful
+     * @since 2.0.1
      */
     boolean contextSetLength(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, int length);
 
@@ -219,6 +238,7 @@ public interface IV8Native {
      * @param name            the name
      * @param waitForDebugger whether to wait for debugger
      * @return the inspector session ID
+     * @since 5.0.5
      */
     int createV8Inspector(long v8RuntimeHandle, Object v8Inspector, String name, boolean waitForDebugger);
 
@@ -227,6 +247,7 @@ public interface IV8Native {
      *
      * @param runtimeOptions the runtime options
      * @return the V8 runtime handle, or 0 if the runtime cannot be created
+     * @since 1.0.0
      */
     long createV8Runtime(Object runtimeOptions);
 
@@ -236,6 +257,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param doubleValue     the double value
      * @return the result
+     * @since 3.0.4
      */
     Object doubleObjectCreate(long v8RuntimeHandle, double doubleValue);
 
@@ -246,6 +268,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object doubleObjectValueOf(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -258,6 +281,7 @@ public interface IV8Native {
      * @param v8ValueHandle2  the second V8 value handle
      * @param v8ValueType2    the second V8 value type
      * @return true if the values are equal
+     * @since 5.0.10
      */
     boolean equals(
             long v8RuntimeHandle, long v8ValueHandle1, int v8ValueType1,
@@ -270,6 +294,7 @@ public interface IV8Native {
      * @param v8ValueErrorTypeId the V8 value error type ID
      * @param message            the message
      * @return the result
+     * @since 3.0.4
      */
     Object errorCreate(long v8RuntimeHandle, int v8ValueErrorTypeId, String message);
 
@@ -285,6 +310,7 @@ public interface IV8Native {
      * @param values          the argument values
      * @param valueTypes      the value types
      * @return the result
+     * @since 5.0.10
      */
     Object functionCall(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -299,6 +325,7 @@ public interface IV8Native {
      * @param values          the argument values
      * @param valueTypes      the value types
      * @return the result
+     * @since 5.0.10
      */
     Object functionCallAsConstructor(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -311,6 +338,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if the compiled code can be discarded
+     * @since 2.0.1
      */
     boolean functionCanDiscardCompiled(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -329,6 +357,7 @@ public interface IV8Native {
      * @param contextExtensions     the context extensions
      * @param contextExtensionTypes the context extension types
      * @return the result
+     * @since 5.0.10
      */
     Object functionCompile(
             long v8RuntimeHandle, String script, byte[] cachedData,
@@ -345,6 +374,7 @@ public interface IV8Native {
      * @param sourceV8ValueHandle the source V8 value handle
      * @param sourceV8ValueType   the source V8 value type
      * @return true if successful
+     * @since 2.0.1
      */
     boolean functionCopyScopeInfoFrom(
             long v8RuntimeHandle,
@@ -357,6 +387,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param callbackContext the callback context
      * @return the result
+     * @since 2.2.0
      */
     Object functionCreate(long v8RuntimeHandle, Object callbackContext);
 
@@ -367,6 +398,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if successful
+     * @since 2.0.1
      */
     boolean functionDiscardCompiled(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -377,6 +409,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the argument names
+     * @since 2.0.3
      */
     String[] functionGetArguments(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -387,6 +420,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the cached data
+     * @since 2.2.0
      */
     byte[] functionGetCachedData(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -397,6 +431,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 2.0.1
      */
     Object functionGetContext(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -407,6 +442,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 2.2.0
      */
     Object functionGetInternalProperties(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -417,6 +453,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the JS function type
+     * @since 2.2.0
      */
     int functionGetJSFunctionType(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -427,6 +464,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the JS scope type
+     * @since 2.2.0
      */
     int functionGetJSScopeType(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -439,6 +477,7 @@ public interface IV8Native {
      * @param includeGlobalVariables whether to include global variables
      * @param includeScopeTypeGlobal whether to include global scope type
      * @return the result
+     * @since 2.0.2
      */
     Object functionGetScopeInfos(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -451,6 +490,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 2.0.1
      */
     Object functionGetScriptSource(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -461,6 +501,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the source code string
+     * @since 2.0.1
      */
     String functionGetSourceCode(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -471,6 +512,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if the function is compiled
+     * @since 2.0.1
      */
     boolean functionIsCompiled(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -481,6 +523,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if the function is wrapped
+     * @since 2.0.3
      */
     boolean functionIsWrapped(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -493,6 +536,7 @@ public interface IV8Native {
      * @param v8Context       the V8 context
      * @param v8ContextType   the V8 context type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean functionSetContext(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -507,6 +551,7 @@ public interface IV8Native {
      * @param scriptSource    the script source object
      * @param cloneScript     whether to clone the script
      * @return true if successful
+     * @since 2.0.1
      */
     boolean functionSetScriptSource(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object scriptSource, boolean cloneScript);
@@ -520,6 +565,7 @@ public interface IV8Native {
      * @param sourceCode      the source code string
      * @param cloneScript     whether to clone the script
      * @return true if successful
+     * @since 2.0.1
      */
     boolean functionSetSourceCode(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, String sourceCode, boolean cloneScript);
@@ -529,6 +575,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the result
+     * @since 0.8.0
      */
     Object getGlobalObject(long v8RuntimeHandle);
 
@@ -536,6 +583,7 @@ public interface IV8Native {
      * Get internal statistics.
      *
      * @return the statistics
+     * @since 0.8.3
      */
     long[] getInternalStatistic();
 
@@ -544,6 +592,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the microtasks policy
+     * @since 6.0.1
      */
     int getMicrotasksPolicy(long v8RuntimeHandle);
 
@@ -552,6 +601,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the microtasks scope depth
+     * @since 6.0.1
      */
     int getMicrotasksScopeDepth(long v8RuntimeHandle);
 
@@ -560,6 +610,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the priority
+     * @since 5.0.3
      */
     int getPriority(long v8RuntimeHandle);
 
@@ -569,6 +620,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle   the V8 runtime handle
      * @param v8AllocationSpace the V8 allocation space
      * @return the result
+     * @since 3.1.4
      */
     Object getV8HeapSpaceStatistics(long v8RuntimeHandle, Object v8AllocationSpace);
 
@@ -577,6 +629,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the result
+     * @since 1.0.2
      */
     Object getV8HeapStatistics(long v8RuntimeHandle);
 
@@ -587,6 +640,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle whose isolate group to query
      * @return the result
+     * @since 5.0.8
      */
     Object getV8SharedMemoryStatistics(long v8RuntimeHandle);
 
@@ -594,6 +648,7 @@ public interface IV8Native {
      * Get the V8 engine version string.
      *
      * @return the version string
+     * @since 0.8.0
      */
     String getVersion();
 
@@ -602,6 +657,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if there is a pending exception
+     * @since 4.0.0
      */
     boolean hasException(long v8RuntimeHandle);
 
@@ -612,6 +668,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param internalTypeId  the internal type ID
      * @return true if the value has the given internal type
+     * @since 0.9.13
      */
     boolean hasInternalType(long v8RuntimeHandle, long v8ValueHandle, int internalTypeId);
 
@@ -620,6 +677,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if there is a pending message
+     * @since 1.0.4
      */
     boolean hasPendingMessage(long v8RuntimeHandle);
 
@@ -629,6 +687,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param intValue        the integer value
      * @return the result
+     * @since 3.0.4
      */
     Object integerObjectCreate(long v8RuntimeHandle, int intValue);
 
@@ -639,6 +698,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object integerObjectValueOf(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -647,6 +707,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if battery saver mode is enabled
+     * @since 5.0.3
      */
     boolean isBatterySaverModeEnabled(long v8RuntimeHandle);
 
@@ -655,6 +716,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if the runtime is dead
+     * @since 0.8.0
      */
     boolean isDead(long v8RuntimeHandle);
 
@@ -663,6 +725,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if efficiency mode is enabled
+     * @since 5.0.3
      */
     boolean isEfficiencyModeEnabled(long v8RuntimeHandle);
 
@@ -671,6 +734,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if execution is being terminated
+     * @since 5.0.2
      */
     boolean isExecutionTerminating(long v8RuntimeHandle);
 
@@ -678,6 +742,7 @@ public interface IV8Native {
      * Check if V8 internationalization support is enabled.
      *
      * @return true if internationalization is enabled
+     * @since 4.0.0
      */
     boolean isI18nEnabled();
 
@@ -686,6 +751,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if the runtime is in use
+     * @since 0.8.0
      */
     boolean isInUse(long v8RuntimeHandle);
 
@@ -694,6 +760,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if memory saver mode is enabled
+     * @since 5.0.3
      */
     boolean isMemorySaverModeEnabled(long v8RuntimeHandle);
 
@@ -702,6 +769,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if the microtasks are being run
+     * @since 6.0.1
      */
     boolean isRunningMicrotasks(long v8RuntimeHandle);
 
@@ -712,6 +780,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if the value is a weak reference
+     * @since 0.8.0
      */
     boolean isWeak(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -720,6 +789,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if successful
+     * @since 0.8.5
      */
     boolean lockV8Runtime(long v8RuntimeHandle);
 
@@ -729,6 +799,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param longValue       the long value
      * @return the result
+     * @since 3.0.4
      */
     Object longObjectCreate(long v8RuntimeHandle, long longValue);
 
@@ -739,6 +810,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object longObjectValueOf(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -746,6 +818,7 @@ public interface IV8Native {
      * Notify V8 of low memory conditions to trigger garbage collection.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 0.8.3
      */
     void lowMemoryNotification(long v8RuntimeHandle);
 
@@ -756,6 +829,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object mapAsArray(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -765,6 +839,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
+     * @since 3.0.4
      */
     void mapClear(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -773,6 +848,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the result
+     * @since 2.2.0
      */
     Object mapCreate(long v8RuntimeHandle);
 
@@ -785,6 +861,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapDelete(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -797,6 +874,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return the result
+     * @since 5.0.10
      */
     Object mapGet(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -810,6 +888,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param primitiveFlags  the primitive flags
      * @return the boolean value
+     * @since 5.0.10
      */
     boolean mapGetBoolean(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -825,6 +904,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param primitiveFlags  the primitive flags
      * @return the double value
+     * @since 5.0.10
      */
     double mapGetDouble(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -840,6 +920,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param primitiveFlags  the primitive flags
      * @return the integer value
+     * @since 5.0.10
      */
     int mapGetInteger(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -855,6 +936,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param primitiveFlags  the primitive flags
      * @return the long value
+     * @since 5.0.10
      */
     long mapGetLong(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -867,6 +949,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the size
+     * @since 2.2.0
      */
     int mapGetSize(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -879,6 +962,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return the string value
+     * @since 5.0.10
      */
     String mapGetString(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -891,6 +975,7 @@ public interface IV8Native {
      * @param value           the value
      * @param valueType       the value type
      * @return true if the key or value exists
+     * @since 5.0.10
      */
     boolean mapHas(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object value, int valueType);
 
@@ -903,6 +988,7 @@ public interface IV8Native {
      * @param keysAndValues   the keys and values array
      * @param valueTypes      the value types
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapSet(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -918,6 +1004,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapSetBoolean(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -933,6 +1020,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapSetDouble(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -948,6 +1036,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapSetInteger(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -963,6 +1052,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapSetLong(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -977,6 +1067,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapSetNull(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -990,6 +1081,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapSetString(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1004,6 +1096,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean mapSetUndefined(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -1021,6 +1114,7 @@ public interface IV8Native {
      * @param isWASM               whether the script is WebAssembly
      * @param isModule             whether the script is a module
      * @return the result
+     * @since 2.2.0
      */
     Object moduleCompile(
             long v8RuntimeHandle, String script, byte[] cachedData, boolean returnResult,
@@ -1035,6 +1129,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.1
      */
     Object moduleCreate(long v8RuntimeHandle, String name, long v8ValueHandle, int v8ValueType);
 
@@ -1046,6 +1141,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param resultRequired  whether the result is required
      * @return the result
+     * @since 0.8.0
      */
     Object moduleEvaluate(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, boolean resultRequired);
 
@@ -1062,6 +1158,7 @@ public interface IV8Native {
      * @param scriptId             the script ID
      * @param isWASM               whether the script is WebAssembly
      * @return the result
+     * @since 2.2.0
      */
     Object moduleExecute(
             long v8RuntimeHandle, String script, byte[] cachedData, boolean returnResult,
@@ -1075,6 +1172,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the cached data
+     * @since 2.2.0
      */
     byte[] moduleGetCachedData(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1085,6 +1183,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 0.8.0
      */
     Object moduleGetException(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1095,6 +1194,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the identity hash
+     * @since 3.1.0
      */
     int moduleGetIdentityHash(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1105,6 +1205,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 0.8.0
      */
     Object moduleGetNamespace(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1115,6 +1216,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the resource name
+     * @since 3.1.0
      */
     String moduleGetResourceName(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1125,6 +1227,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the script ID
+     * @since 0.8.0
      */
     int moduleGetScriptId(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1135,6 +1238,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the status
+     * @since 0.8.0
      */
     int moduleGetStatus(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1145,6 +1249,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if successful
+     * @since 0.8.0
      */
     boolean moduleInstantiate(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1155,6 +1260,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if the module is a source text module
+     * @since 3.0.1
      */
     boolean moduleIsSourceTextModule(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1165,6 +1271,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if the module is a synthetic module
+     * @since 3.0.1
      */
     boolean moduleIsSyntheticModule(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1173,6 +1280,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the result
+     * @since 2.2.0
      */
     Object objectCreate(long v8RuntimeHandle);
 
@@ -1185,6 +1293,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectDelete(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -1196,6 +1305,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param key             the key
      * @return true if successful
+     * @since 2.2.0
      */
     boolean objectDeletePrivateProperty(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, String key);
 
@@ -1208,6 +1318,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return the result
+     * @since 5.0.10
      */
     Object objectGet(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -1221,6 +1332,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param primitiveFlags  the primitive flags
      * @return the boolean value
+     * @since 5.0.10
      */
     boolean objectGetBoolean(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1236,6 +1348,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param primitiveFlags  the primitive flags
      * @return the double value
+     * @since 5.0.10
      */
     double objectGetDouble(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1248,6 +1361,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the identity hash
+     * @since 2.2.0
      */
     int objectGetIdentityHash(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1261,6 +1375,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param primitiveFlags  the primitive flags
      * @return the integer value
+     * @since 5.0.10
      */
     int objectGetInteger(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1276,6 +1391,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param primitiveFlags  the primitive flags
      * @return the long value
+     * @since 5.0.10
      */
     long objectGetLong(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1288,6 +1404,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 2.2.0
      */
     Object objectGetOwnPropertyNames(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1299,6 +1416,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param propertyName    the property name
      * @return the result
+     * @since 2.2.0
      */
     Object objectGetPrivateProperty(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, String propertyName);
 
@@ -1311,6 +1429,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return the result
+     * @since 5.0.10
      */
     Object objectGetProperty(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -1321,6 +1440,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 2.2.0
      */
     Object objectGetPropertyNames(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1331,6 +1451,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 2.2.0
      */
     Object objectGetPrototype(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1343,6 +1464,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return the string value
+     * @since 5.0.10
      */
     String objectGetString(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -1355,6 +1477,7 @@ public interface IV8Native {
      * @param value           the value
      * @param valueType       the value type
      * @return true if the key or value exists
+     * @since 5.0.10
      */
     boolean objectHas(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object value, int valueType);
 
@@ -1367,6 +1490,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return true if the key or value exists
+     * @since 5.0.10
      */
     boolean objectHasOwnProperty(long v8RuntimeHandle, long v8ValueHandle, int type, Object key, int keyType);
 
@@ -1378,6 +1502,7 @@ public interface IV8Native {
      * @param type            the V8 value type
      * @param propertyName    the property name
      * @return true if the key or value exists
+     * @since 2.2.0
      */
     boolean objectHasPrivateProperty(long v8RuntimeHandle, long v8ValueHandle, int type, String propertyName);
 
@@ -1392,6 +1517,7 @@ public interface IV8Native {
      * @param values          the argument values
      * @param valueTypes      the value types
      * @return the result
+     * @since 5.0.10
      */
     Object objectInvoke(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1403,6 +1529,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8ValueHandle   the V8 value handle
      * @return true if the object is frozen
+     * @since 3.1.3
      */
     boolean objectIsFrozen(long v8RuntimeHandle, long v8ValueHandle);
 
@@ -1412,6 +1539,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8ValueHandle   the V8 value handle
      * @return true if the object is sealed
+     * @since 3.1.3
      */
     boolean objectIsSealed(long v8RuntimeHandle, long v8ValueHandle);
 
@@ -1424,6 +1552,7 @@ public interface IV8Native {
      * @param keysAndValues   the keys and values array
      * @param valueTypes      the value types
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSet(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1440,6 +1569,7 @@ public interface IV8Native {
      * @param getter           the getter callback
      * @param setter           the setter callback
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetAccessor(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1455,6 +1585,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetBoolean(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1470,6 +1601,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetDouble(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1485,6 +1617,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetInteger(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1500,6 +1633,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetLong(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1514,6 +1648,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetNull(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -1527,6 +1662,7 @@ public interface IV8Native {
      * @param value           the value
      * @param valueType       the value type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetPrivateProperty(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1543,6 +1679,7 @@ public interface IV8Native {
      * @param value           the value
      * @param valueType       the value type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetProperty(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1556,6 +1693,7 @@ public interface IV8Native {
      * @param v8ValueType            the V8 value type
      * @param v8ValueHandlePrototype the prototype V8 value handle
      * @return true if successful
+     * @since 2.2.0
      */
     boolean objectSetPrototype(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, long v8ValueHandlePrototype);
 
@@ -1569,6 +1707,7 @@ public interface IV8Native {
      * @param keyType         the key type
      * @param value           the value
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetString(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1583,6 +1722,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean objectSetUndefined(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -1593,6 +1733,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the string representation
+     * @since 2.2.0
      */
     String objectToProtoString(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1600,6 +1741,7 @@ public interface IV8Native {
      * Drain the microtask queue of the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 6.0.1
      */
     void performMicrotaskCheckpoint(long v8RuntimeHandle);
 
@@ -1611,6 +1753,7 @@ public interface IV8Native {
      * @param v8ValueType           the V8 value type
      * @param v8ValueFunctionHandle the V8 value function handle
      * @return the result
+     * @since 0.8.0
      */
     Object promiseCatch(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, long v8ValueFunctionHandle);
 
@@ -1619,6 +1762,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the result
+     * @since 2.2.0
      */
     Object promiseCreate(long v8RuntimeHandle);
 
@@ -1629,6 +1773,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 0.9.8
      */
     Object promiseGetPromise(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1639,6 +1784,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 0.8.0
      */
     Object promiseGetResult(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1649,6 +1795,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the state
+     * @since 0.8.0
      */
     int promiseGetState(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1659,6 +1806,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if the promise has a handler
+     * @since 0.8.0
      */
     boolean promiseHasHandler(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1668,6 +1816,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
+     * @since 0.8.0
      */
     void promiseMarkAsHandled(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1680,6 +1829,7 @@ public interface IV8Native {
      * @param value           the value
      * @param valueType       the value type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean promiseReject(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1694,6 +1844,7 @@ public interface IV8Native {
      * @param value           the value
      * @param valueType       the value type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean promiseResolve(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1708,6 +1859,7 @@ public interface IV8Native {
      * @param v8ValueFunctionFulfilledHandle the fulfilled function handle
      * @param v8ValueFunctionRejectedHandle  the rejected function handle
      * @return the result
+     * @since 0.8.0
      */
     Object promiseThen(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
@@ -1720,6 +1872,7 @@ public interface IV8Native {
      * @param target          the target object
      * @param targetType      the target type
      * @return the result
+     * @since 5.0.10
      */
     Object proxyCreate(long v8RuntimeHandle, Object target, int targetType);
 
@@ -1730,6 +1883,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 0.9.6
      */
     Object proxyGetHandler(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1740,6 +1894,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 0.9.6
      */
     Object proxyGetTarget(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1750,6 +1905,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return true if the proxy is revoked
+     * @since 0.9.6
      */
     boolean proxyIsRevoked(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1759,6 +1915,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
+     * @since 0.9.6
      */
     void proxyRevoke(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1766,6 +1923,7 @@ public interface IV8Native {
      * Register a GC epilogue callback for the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 1.0.3
      */
     void registerGCEpilogueCallback(long v8RuntimeHandle);
 
@@ -1773,6 +1931,7 @@ public interface IV8Native {
      * Register a GC prologue callback for the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 1.0.3
      */
     void registerGCPrologueCallback(long v8RuntimeHandle);
 
@@ -1780,6 +1939,7 @@ public interface IV8Native {
      * Register a microtasks completed callback for the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 6.0.1
      */
     void registerMicrotasksCompletedCallback(long v8RuntimeHandle);
 
@@ -1787,6 +1947,7 @@ public interface IV8Native {
      * Register a near-heap-limit callback for the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 4.1.6
      */
     void registerNearHeapLimitCallback(long v8RuntimeHandle);
 
@@ -1795,6 +1956,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8Runtime       the V8 runtime object
+     * @since 0.8.0
      */
     void registerV8Runtime(long v8RuntimeHandle, Object v8Runtime);
 
@@ -1802,6 +1964,7 @@ public interface IV8Native {
      * Remove a JNI global reference.
      *
      * @param handle the handle
+     * @since 0.8.0
      */
     void removeJNIGlobalRef(long handle);
 
@@ -1810,6 +1973,7 @@ public interface IV8Native {
      *
      * @param handle           the handle
      * @param rawPointerTypeId the raw pointer type ID
+     * @since 3.1.4
      */
     void removeRawPointer(long handle, int rawPointerTypeId);
 
@@ -1819,6 +1983,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param referenceHandle the reference handle
      * @param referenceType   the reference type
+     * @since 3.0.0
      */
     void removeReferenceHandle(long v8RuntimeHandle, long referenceHandle, int referenceType);
 
@@ -1827,6 +1992,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if successful
+     * @since 1.0.4
      */
     boolean reportPendingMessages(long v8RuntimeHandle);
 
@@ -1835,6 +2001,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param fullGC          whether to perform a full garbage collection
+     * @since 0.8.0
      */
     void requestGarbageCollectionForTesting(long v8RuntimeHandle, boolean fullGC);
 
@@ -1847,6 +2014,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param runtimeOptions  the runtime options
      * @return true : reset, false : failed to reset
+     * @since 6.0.4
      */
     boolean resetV8Context(long v8RuntimeHandle, Object runtimeOptions);
 
@@ -1859,6 +2027,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param runtimeOptions  the runtime options
      * @return true : reset, false : failed to reset
+     * @since 6.0.4
      */
     boolean resetV8Isolate(long v8RuntimeHandle, Object runtimeOptions);
 
@@ -1869,6 +2038,7 @@ public interface IV8Native {
      * @param v8ValueHandle1  the first V8 value handle
      * @param v8ValueHandle2  the second V8 value handle
      * @return true if the values are the same
+     * @since 0.8.0
      */
     boolean sameValue(long v8RuntimeHandle, long v8ValueHandle1, long v8ValueHandle2);
 
@@ -1886,6 +2056,7 @@ public interface IV8Native {
      * @param isWASM               whether the script is WebAssembly
      * @param isModule             whether the script is a module
      * @return the result
+     * @since 2.2.0
      */
     Object scriptCompile(
             long v8RuntimeHandle, String script, byte[] cachedData, boolean returnResult,
@@ -1905,6 +2076,7 @@ public interface IV8Native {
      * @param scriptId             the script ID
      * @param isWASM               whether the script is WebAssembly
      * @return the result
+     * @since 2.2.0
      */
     Object scriptExecute(
             long v8RuntimeHandle, String script, byte[] cachedData, boolean returnResult,
@@ -1918,6 +2090,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the cached data
+     * @since 2.2.0
      */
     byte[] scriptGetCachedData(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1928,6 +2101,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the resource name
+     * @since 3.1.0
      */
     String scriptGetResourceName(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1939,6 +2113,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param resultRequired  whether the result is required
      * @return the result
+     * @since 0.8.0
      */
     Object scriptRun(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, boolean resultRequired);
 
@@ -1950,6 +2125,7 @@ public interface IV8Native {
      * @param v8ValueType     the V8 value type
      * @param value           the value
      * @param valueType       the value type
+     * @since 5.0.10
      */
     void setAdd(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object value, int valueType);
 
@@ -1960,6 +2136,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object setAsArray(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1968,6 +2145,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param enabled         whether to enable the mode
+     * @since 5.0.3
      */
     void setBatterySaverModeEnabled(long v8RuntimeHandle, boolean enabled);
 
@@ -1977,6 +2155,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
+     * @since 3.0.4
      */
     void setClear(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -1985,6 +2164,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the result
+     * @since 2.2.0
      */
     Object setCreate(long v8RuntimeHandle);
 
@@ -1997,6 +2177,7 @@ public interface IV8Native {
      * @param key             the key
      * @param keyType         the key type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean setDelete(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
@@ -2007,6 +2188,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the size
+     * @since 2.2.0
      */
     int setGetSize(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -2019,6 +2201,7 @@ public interface IV8Native {
      * @param value           the value
      * @param valueType       the value type
      * @return true if the key or value exists
+     * @since 5.0.10
      */
     boolean setHas(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object value, int valueType);
 
@@ -2027,6 +2210,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param enabled         whether to enable the mode
+     * @since 5.0.3
      */
     void setMemorySaverModeEnabled(long v8RuntimeHandle, boolean enabled);
 
@@ -2035,6 +2219,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle  the V8 runtime handle
      * @param microtasksPolicy the microtasks policy value
+     * @since 6.0.1
      */
     void setMicrotasksPolicy(long v8RuntimeHandle, int microtasksPolicy);
 
@@ -2043,6 +2228,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param priority        the priority value
+     * @since 5.0.3
      */
     void setPriority(long v8RuntimeHandle, int priority);
 
@@ -2053,6 +2239,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @param objectReference the object reference
+     * @since 0.8.0
      */
     void setWeak(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object objectReference);
 
@@ -2061,6 +2248,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return the snapshot data
+     * @since 3.0.3
      */
     byte[] snapshotCreate(long v8RuntimeHandle);
 
@@ -2071,6 +2259,7 @@ public interface IV8Native {
      * @param v8ValueHandle1  the first V8 value handle
      * @param v8ValueHandle2  the second V8 value handle
      * @return true if the values are strictly equal
+     * @since 0.8.0
      */
     boolean strictEquals(long v8RuntimeHandle, long v8ValueHandle1, long v8ValueHandle2);
 
@@ -2080,6 +2269,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param str             the string value
      * @return the result
+     * @since 3.0.4
      */
     Object stringObjectCreate(long v8RuntimeHandle, String str);
 
@@ -2090,6 +2280,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object stringObjectValueOf(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -2099,6 +2290,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param description     the symbol description
      * @return the result
+     * @since 2.2.0
      */
     Object symbolCreate(long v8RuntimeHandle, String description);
 
@@ -2109,6 +2301,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the description string
+     * @since 3.0.4
      */
     String symbolDescription(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -2119,6 +2312,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object symbolObjectValueOf(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -2129,6 +2323,7 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the result
+     * @since 3.0.4
      */
     Object symbolToObject(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
@@ -2136,6 +2331,7 @@ public interface IV8Native {
      * Terminate JavaScript execution in the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 0.8.0
      */
     void terminateExecution(long v8RuntimeHandle);
 
@@ -2146,6 +2342,7 @@ public interface IV8Native {
      * @param v8ValueErrorType the V8 value error type
      * @param message          the message
      * @return true if successful
+     * @since 3.0.4
      */
     boolean throwError(long v8RuntimeHandle, int v8ValueErrorType, String message);
 
@@ -2156,6 +2353,7 @@ public interface IV8Native {
      * @param v8Value         the V8 value to throw
      * @param v8ValueType     the V8 value type
      * @return true if successful
+     * @since 5.0.10
      */
     boolean throwError(long v8RuntimeHandle, Object v8Value, int v8ValueType);
 
@@ -2166,14 +2364,27 @@ public interface IV8Native {
      * @param v8ValueHandle   the V8 value handle
      * @param v8ValueType     the V8 value type
      * @return the string representation
+     * @since 0.8.0
      */
     String toString(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    /**
+     * Copy the raw bytes covered by a V8 typed array.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the V8 value handle
+     * @param v8ValueType     the V8 value type
+     * @return the copied bytes
+     * @since 6.0.6
+     */
+    byte[] typedArrayCopyContents(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     /**
      * Unlock the V8 runtime from the current thread.
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @return true if successful
+     * @since 0.8.5
      */
     boolean unlockV8Runtime(long v8RuntimeHandle);
 
@@ -2181,6 +2392,7 @@ public interface IV8Native {
      * Unregister the GC epilogue callback from the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 1.0.3
      */
     void unregisterGCEpilogueCallback(long v8RuntimeHandle);
 
@@ -2188,6 +2400,7 @@ public interface IV8Native {
      * Unregister the GC prologue callback from the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 1.0.3
      */
     void unregisterGCPrologueCallback(long v8RuntimeHandle);
 
@@ -2195,6 +2408,7 @@ public interface IV8Native {
      * Unregister the microtasks completed callback from the V8 runtime.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 6.0.1
      */
     void unregisterMicrotasksCompletedCallback(long v8RuntimeHandle);
 
@@ -2203,6 +2417,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param heapLimit       the heap limit
+     * @since 4.1.6
      */
     void unregisterNearHeapLimitCallback(long v8RuntimeHandle, long heapLimit);
 
@@ -2213,6 +2428,7 @@ public interface IV8Native {
      * @param sessionId       the inspector session ID
      * @param breakReason     the break reason
      * @param breakDetails    the break details
+     * @since 5.0.5
      */
     void v8InspectorBreakProgram(long v8RuntimeHandle, int sessionId, String breakReason, String breakDetails);
 
@@ -2221,6 +2437,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param sessionId       the inspector session ID
+     * @since 5.0.5
      */
     void v8InspectorCancelPauseOnNextStatement(long v8RuntimeHandle, int sessionId);
 
@@ -2229,6 +2446,7 @@ public interface IV8Native {
      *
      * @param v8RuntimeHandle the V8 runtime handle
      * @param sessionId       the inspector session ID
+     * @since 5.0.5
      */
     void v8InspectorCloseSession(long v8RuntimeHandle, int sessionId);
 
@@ -2240,6 +2458,7 @@ public interface IV8Native {
      * @param expression            the expression to evaluate
      * @param includeCommandLineAPI whether to include command line API
      * @return the result
+     * @since 5.0.5
      */
     Object v8InspectorEvaluate(long v8RuntimeHandle, int sessionId, String expression, boolean includeCommandLineAPI);
 
@@ -2250,6 +2469,7 @@ public interface IV8Native {
      * @param sessionId       the inspector session ID
      * @param breakReason     the break reason
      * @param breakDetails    the break details
+     * @since 5.0.5
      */
     void v8InspectorSchedulePauseOnNextStatement(long v8RuntimeHandle, int sessionId, String breakReason, String breakDetails);
 
@@ -2259,6 +2479,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param sessionId       the inspector session ID
      * @param message         the message
+     * @since 5.0.5
      */
     void v8InspectorSend(long v8RuntimeHandle, int sessionId, String message);
 
@@ -2268,6 +2489,7 @@ public interface IV8Native {
      * @param v8RuntimeHandle the V8 runtime handle
      * @param sessionId       the inspector session ID
      * @param skip            whether to skip all pauses
+     * @since 5.0.5
      */
     void v8InspectorSetSkipAllPauses(long v8RuntimeHandle, int sessionId, boolean skip);
 
@@ -2275,6 +2497,7 @@ public interface IV8Native {
      * Wait for a debugger to attach to the V8 inspector.
      *
      * @param v8RuntimeHandle the V8 runtime handle
+     * @since 5.0.5
      */
     void v8InspectorWaitForDebugger(long v8RuntimeHandle);
 }

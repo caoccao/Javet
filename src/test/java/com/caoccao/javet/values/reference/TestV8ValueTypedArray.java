@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 import java.util.stream.IntStream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,6 +73,98 @@ public class TestV8ValueTypedArray extends BaseTestJavetRuntime {
                 }
             }
             resetContext();
+        }
+    }
+
+    @Test
+    public void testCopyContentsCreatesIndependentByteArrays() throws JavetException {
+        try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                "const sourceBytes = new Uint8Array([0, 127, 128, 255]); sourceBytes;").execute()) {
+            byte[] copiedBytes = v8ValueTypedArray.copyContents();
+            assertArrayEquals(new byte[]{0, 127, -128, -1}, copiedBytes);
+            copiedBytes[0] = 42;
+            assertEquals(0, v8Runtime.getExecutor("sourceBytes[0]").executeInteger());
+            v8Runtime.getExecutor("sourceBytes[1] = 10;").executeVoid();
+            final int initialReferenceCount = v8Runtime.getReferenceCount();
+            final byte[] expectedBytes = new byte[]{0, 10, -128, -1};
+            for (int copyIndex = 0; copyIndex < 100; copyIndex++) {
+                assertArrayEquals(expectedBytes, v8ValueTypedArray.copyContents());
+            }
+            assertArrayEquals(new byte[]{42, 127, -128, -1}, copiedBytes);
+            assertEquals(initialReferenceCount, v8Runtime.getReferenceCount());
+        }
+    }
+
+    @Test
+    public void testCopyContentsForAllTypedArrays() throws JavetException {
+        V8ValueType[] types = new V8ValueType[]{
+                V8ValueType.Int8Array, V8ValueType.Uint8Array, V8ValueType.Uint8ClampedArray,
+                V8ValueType.Int16Array, V8ValueType.Uint16Array, V8ValueType.Float16Array,
+                V8ValueType.Int32Array, V8ValueType.Uint32Array, V8ValueType.Float32Array,
+                V8ValueType.BigInt64Array, V8ValueType.BigUint64Array, V8ValueType.Float64Array,
+        };
+        // Use the same eight bytes for every view, independent of the platform's byte order.
+        v8Runtime.getExecutor("const sourceBytes = new Uint8Array(24);\n" +
+                "sourceBytes.set([1, 2, 3, 4, 5, 6, 7, 8], 8);").executeVoid();
+        for (final V8ValueType type : types) {
+            final String typeName = type.getName();
+            try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                    "new " + typeName + "(sourceBytes.buffer, 8, 8 / " + typeName + ".BYTES_PER_ELEMENT)").execute()) {
+                assertArrayEquals(new byte[]{1, 2, 3, 4, 5, 6, 7, 8}, v8ValueTypedArray.copyContents(), typeName);
+            }
+        }
+    }
+
+    @Test
+    public void testCopyContentsForEmptyAndDetachedViews() throws JavetException {
+        try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor("new Uint8Array(4).subarray(2, 2)").execute()) {
+            assertArrayEquals(new byte[0], v8ValueTypedArray.copyContents());
+        }
+        try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                "const sourceBytes = new Uint8Array([1, 2]); sourceBytes;").execute()) {
+            v8Runtime.getExecutor("sourceBytes.buffer.transfer();").executeVoid();
+            assertArrayEquals(new byte[0], v8ValueTypedArray.copyContents());
+        }
+    }
+
+    @Test
+    public void testCopyContentsForPooledNodeBuffer() throws JavetException {
+        if (isNode()) {
+            try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                    "Buffer.from([1, 2, 3, 4, 5]).subarray(1, 4)").execute()) {
+                assertArrayEquals(new byte[]{2, 3, 4}, v8ValueTypedArray.copyContents());
+            }
+        }
+    }
+
+    @Test
+    public void testCopyContentsForResizableArrayBuffer() throws JavetException {
+        try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                "const resizableArrayBuffer = new ArrayBuffer(8, { maxByteLength: 16 });\n" +
+                "new Uint8Array(resizableArrayBuffer, 4, 2).fill(7);").execute()) {
+            assertArrayEquals(new byte[]{7, 7}, v8ValueTypedArray.copyContents());
+            v8Runtime.getExecutor("resizableArrayBuffer.resize(4);").executeVoid();
+            assertArrayEquals(new byte[0], v8ValueTypedArray.copyContents());
+            v8Runtime.getExecutor("resizableArrayBuffer.resize(8);").executeVoid();
+            assertArrayEquals(new byte[]{0, 0}, v8ValueTypedArray.copyContents());
+        }
+    }
+
+    @Test
+    public void testCopyContentsForSharedArrayBuffer() throws JavetException {
+        try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                "const sharedBytes = new Uint8Array(new SharedArrayBuffer(4));\n" +
+                "sharedBytes.set([1, 2, 3, 4]); sharedBytes.subarray(1, 3);").execute()) {
+            assertArrayEquals(new byte[]{2, 3}, v8ValueTypedArray.copyContents());
+        }
+    }
+
+    @Test
+    public void testCopyContentsForSubarray() throws JavetException {
+        try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                "new Uint8Array([1, 2, 3, 4, 5]).subarray(1, 3)").execute()) {
+            assertArrayEquals(new byte[]{2, 3}, v8ValueTypedArray.copyContents());
+            assertArrayEquals(new byte[]{1, 2, 3, 4, 5}, v8ValueTypedArray.toBytes());
         }
     }
 

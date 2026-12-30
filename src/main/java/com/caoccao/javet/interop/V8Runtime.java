@@ -4568,4 +4568,17 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     public <T, V extends V8Value> V toV8Value(T object) throws JavetException {
         return converter.toV8Value(this, object);
     }
+
+    /**
+     * Copies the raw bytes covered by a V8 typed array.
+     *
+     * @param iV8ValueTypedArray the V8 typed array
+     * @return the copied bytes
+     * @throws JavetException if the copy fails
+     * @since 6.0.6
+     */
+    @SuppressWarnings("RedundantThrows")
+    byte[] typedArrayCopyContents(IV8ValueTypedArray iV8ValueTypedArray) throws JavetException {
+        return v8Native.typedArrayCopyContents(handle, iV8ValueTypedArray.getHandle(), iV8ValueTypedArray.getType().getId());
+    }
 }

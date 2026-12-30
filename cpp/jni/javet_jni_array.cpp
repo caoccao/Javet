@@ -15,6 +15,8 @@
  *   limitations under the License.
  */
 
+#include <limits>
+
 #include "javet_jni.h"
 
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayCreate
@@ -68,4 +70,34 @@ JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_batchArrayGet
             endIndex);
     }
     return 0;
+}
+
+JNIEXPORT jbyteArray JNICALL Java_com_caoccao_javet_interop_V8Native_typedArrayCopyContents
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle, jint v8ValueType) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    if (!v8LocalValue->IsTypedArray()) {
+        Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Expected a typed array.");
+        return nullptr;
+    }
+    auto v8LocalTypedArray = v8LocalValue.As<v8::TypedArray>();
+    const size_t byteLength = v8LocalTypedArray->ByteLength();
+    if (byteLength > static_cast<size_t>(std::numeric_limits<jsize>::max())) {
+        Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Typed array is too large for a Java byte array.");
+        return nullptr;
+    }
+    jbyteArray byteArray = jniEnv->NewByteArray(static_cast<jsize>(byteLength));
+    if (byteArray == nullptr || byteLength == 0) {
+        return byteArray;
+    }
+    void* bytes = jniEnv->GetPrimitiveArrayCritical(byteArray, nullptr);
+    if (bytes == nullptr) {
+        return nullptr;
+    }
+    const size_t bytesCopied = v8LocalTypedArray->CopyContents(bytes, byteLength);
+    jniEnv->ReleasePrimitiveArrayCritical(byteArray, bytes, 0);
+    if (bytesCopied != byteLength) {
+        Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Failed to copy the typed array contents.");
+        return nullptr;
+    }
+    return byteArray;
 }

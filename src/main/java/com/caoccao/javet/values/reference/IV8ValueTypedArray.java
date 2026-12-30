@@ -21,13 +21,26 @@ import com.caoccao.javet.exceptions.JavetException;
 
 /**
  * Interface for V8 typed array values (e.g., Int8Array, Uint8Array, Float64Array).
+ *
+ * @since 0.7.2
  */
 public interface IV8ValueTypedArray extends IV8ValueObject {
+    /**
+     * Copies the raw bytes covered by this typed array, starting at its byte offset.
+     * Changes to the returned array do not affect the typed array.
+     *
+     * @return a new byte array, empty if the view is empty, detached or out of bounds
+     * @throws JavetException if the view is too large for a Java byte array or the copy fails
+     * @since 6.0.6
+     */
+    byte[] copyContents() throws JavetException;
+
     /**
      * Returns the underlying array buffer of this typed array.
      *
      * @return the backing {@link V8ValueArrayBuffer}
      * @throws JavetException the javet exception
+     * @since 0.7.2
      */
     @CheckReturnValue
     V8ValueArrayBuffer getBuffer() throws JavetException;
@@ -37,6 +50,7 @@ public interface IV8ValueTypedArray extends IV8ValueObject {
      *
      * @return the byte length
      * @throws JavetException the javet exception
+     * @since 0.7.2
      */
     int getByteLength() throws JavetException;
 
@@ -45,6 +59,7 @@ public interface IV8ValueTypedArray extends IV8ValueObject {
      *
      * @return the byte offset
      * @throws JavetException the javet exception
+     * @since 0.7.2
      */
     int getByteOffset() throws JavetException;
 
@@ -53,6 +68,7 @@ public interface IV8ValueTypedArray extends IV8ValueObject {
      *
      * @return the element count
      * @throws JavetException the javet exception
+     * @since 0.7.2
      */
     int getLength() throws JavetException;
 
@@ -60,6 +76,7 @@ public interface IV8ValueTypedArray extends IV8ValueObject {
      * Returns the size in bytes of each element in this typed array.
      *
      * @return the element size in bytes
+     * @since 0.7.2
      */
     int getSizeInBytes();
 
@@ -67,6 +84,7 @@ public interface IV8ValueTypedArray extends IV8ValueObject {
      * Returns whether this typed array is valid.
      *
      * @return {@code true} if this typed array is valid, {@code false} otherwise
+     * @since 0.7.2
      */
     boolean isValid();
 }
