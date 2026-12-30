@@ -33,6 +33,14 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCre
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferViewGetBuffer
+ * Signature: (JJI)Ljava/lang/Object;
+ */
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferViewGetBuffer
+  (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    arrayCreate
  * Signature: (J)Ljava/lang/Object;
  */

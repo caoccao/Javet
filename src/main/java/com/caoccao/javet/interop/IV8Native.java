@@ -55,6 +55,17 @@ public interface IV8Native {
     Object arrayBufferCreate(long v8RuntimeHandle, ByteBuffer byteBuffer);
 
     /**
+     * Get the backing buffer of a typed array or DataView.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the V8 value handle
+     * @param v8ValueType     the V8 value type
+     * @return the underlying ArrayBuffer or SharedArrayBuffer
+     * @since 6.0.6
+     */
+    Object arrayBufferViewGetBuffer(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    /**
      * Create a new empty Array.
      *
      * @param v8RuntimeHandle the V8 runtime handle

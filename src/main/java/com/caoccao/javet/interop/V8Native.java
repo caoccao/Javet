@@ -44,6 +44,9 @@ class V8Native implements IV8Native {
     public native Object arrayBufferCreate(long v8RuntimeHandle, ByteBuffer byteBuffer);
 
     @Override
+    public native Object arrayBufferViewGetBuffer(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    @Override
     public native Object arrayCreate(long v8RuntimeHandle);
 
     @Override

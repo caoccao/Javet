@@ -36,10 +36,11 @@ public interface IV8ValueTypedArray extends IV8ValueObject {
     byte[] copyContents() throws JavetException;
 
     /**
-     * Returns the underlying array buffer of this typed array.
+     * Returns the entire backing buffer of this typed array directly from V8.
+     * This bypasses the JavaScript {@code buffer} property, even for a subarray.
      *
-     * @return the backing {@link V8ValueArrayBuffer}
-     * @throws JavetException the javet exception
+     * @return the underlying {@link V8ValueArrayBuffer} or {@link V8ValueSharedArrayBuffer}
+     * @throws JavetException if the buffer cannot be retrieved or is too large for a Java byte buffer
      * @since 0.7.2
      */
     @CheckReturnValue

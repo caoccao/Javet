@@ -283,7 +283,7 @@ public class V8ValueTypedArray extends V8ValueObject implements IV8ValueTypedArr
     @Override
     @CheckReturnValue
     public V8ValueArrayBuffer getBuffer() throws JavetException {
-        return get(PROPERTY_BUFFER);
+        return checkV8Runtime().getV8Internal().arrayBufferViewGetBuffer(this);
     }
 
     @Override

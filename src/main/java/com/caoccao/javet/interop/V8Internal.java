@@ -62,6 +62,19 @@ public final class V8Internal {
     }
 
     /**
+     * Gets the backing buffer of a typed array or DataView.
+     *
+     * @param iV8ValueObject the typed array or DataView
+     * @return the underlying ArrayBuffer or SharedArrayBuffer
+     * @throws JavetException if the buffer cannot be retrieved
+     * @since 6.0.6
+     */
+    @CheckReturnValue
+    public V8ValueArrayBuffer arrayBufferViewGetBuffer(IV8ValueObject iV8ValueObject) throws JavetException {
+        return v8Runtime.arrayBufferViewGetBuffer(iV8ValueObject);
+    }
+
+    /**
      * Gets the length of a V8 array.
      *
      * @param iV8ValueArray the V8 value array

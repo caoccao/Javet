@@ -507,6 +507,21 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     }
 
     /**
+     * Gets the backing buffer of a typed array or DataView.
+     *
+     * @param iV8ValueObject the typed array or DataView
+     * @return the underlying ArrayBuffer or SharedArrayBuffer
+     * @throws JavetException if the buffer cannot be retrieved
+     * @since 6.0.6
+     */
+    @CheckReturnValue
+    @SuppressWarnings("RedundantThrows")
+    V8ValueArrayBuffer arrayBufferViewGetBuffer(IV8ValueObject iV8ValueObject) throws JavetException {
+        return (V8ValueArrayBuffer) v8Native.arrayBufferViewGetBuffer(
+                handle, iV8ValueObject.getHandle(), iV8ValueObject.getType().getId());
+    }
+
+    /**
      * Gets length from an array.
      *
      * @param iV8ValueArray the V8 value array

@@ -131,3 +131,21 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCre
     }
     return Javet::Converter::ToExternalV8ValueUndefined(jniEnv, v8Runtime);
 }
+
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferViewGetBuffer
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle, jint v8ValueType) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    if (!v8LocalValue->IsArrayBufferView()) {
+        return Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Expected a typed array or DataView.");
+    }
+    auto v8LocalArrayBufferView = v8LocalValue.As<v8::ArrayBufferView>();
+#ifdef ENABLE_NODE
+    auto v8LocalArrayBuffer = v8LocalArrayBufferView->Buffer();
+#else
+    auto v8LocalArrayBuffer = v8LocalArrayBufferView->GetBuffer();
+#endif
+    if (v8LocalArrayBuffer->ByteLength() > static_cast<size_t>(std::numeric_limits<jint>::max())) {
+        return Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Array buffer is too large for a Java ByteBuffer.");
+    }
+    return v8Runtime->SafeToExternalV8Value(jniEnv, v8Isolate, v8Context, v8LocalArrayBuffer);
+}

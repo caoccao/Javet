@@ -332,6 +332,47 @@ public class TestV8ValueTypedArray extends BaseTestJavetRuntime {
     }
 
     @Test
+    public void testGetBufferForDetachedTypedArray() throws JavetException {
+        try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                "const sourceBytes = new Uint8Array([1, 2]);\n" +
+                "sourceBytes.buffer.transfer(); sourceBytes;").execute();
+             V8ValueArrayBuffer v8ValueArrayBuffer = v8ValueTypedArray.getBuffer()) {
+            assertEquals(V8ValueType.ArrayBuffer, v8ValueArrayBuffer.getType());
+            assertEquals(0, v8ValueArrayBuffer.getByteBuffer().capacity());
+        }
+    }
+
+    @Test
+    public void testGetBufferForPooledNodeBuffer() throws JavetException {
+        if (isNode()) {
+            try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                    "const nodeBuffer = Buffer.from([1, 2, 3, 4]); nodeBuffer.subarray(1, 3);").execute();
+                 V8ValueArrayBuffer v8ValueArrayBuffer = v8ValueTypedArray.getBuffer();
+                 V8ValueArrayBuffer pooledArrayBuffer = v8Runtime.getExecutor("nodeBuffer.buffer").execute()) {
+                assertTrue(v8ValueArrayBuffer.strictEquals(pooledArrayBuffer));
+                assertEquals(2, v8ValueArrayBuffer.getByteBuffer().get(v8ValueTypedArray.getByteOffset()));
+            }
+        }
+    }
+
+    @Test
+    public void testGetBufferIgnoresJavaScriptGetter() throws JavetException {
+        try (V8ValueTypedArray v8ValueTypedArray = v8Runtime.getExecutor(
+                "const sourceBytes = new Uint8Array([1, 2, 3, 4]);\n" +
+                "const subarray = sourceBytes.subarray(1, 3);\n" +
+                "Object.defineProperty(subarray, 'buffer', {\n" +
+                "  get() { throw new Error('Unexpected access to subarray.buffer.'); }\n" +
+                "});").execute();
+             V8ValueArrayBuffer v8ValueArrayBuffer = v8ValueTypedArray.getBuffer();
+             V8ValueArrayBuffer sourceArrayBuffer = v8Runtime.getExecutor("sourceBytes.buffer").execute()) {
+            assertTrue(v8ValueArrayBuffer.strictEquals(sourceArrayBuffer));
+            assertArrayEquals(new byte[]{1, 2, 3, 4}, v8ValueArrayBuffer.toBytes());
+            v8ValueArrayBuffer.getByteBuffer().put(1, (byte) 42);
+            assertArrayEquals(new byte[]{42, 3}, v8ValueTypedArray.copyContents());
+        }
+    }
+
+    @Test
     public void testInteger() throws JavetException {
         final int length = 16;
         final int size = 4;

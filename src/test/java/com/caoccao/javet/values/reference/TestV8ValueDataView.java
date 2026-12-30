@@ -17,6 +17,7 @@
 package com.caoccao.javet.values.reference;
 
 import com.caoccao.javet.BaseTestJavetRuntime;
+import com.caoccao.javet.enums.V8ValueType;
 import com.caoccao.javet.exceptions.JavetException;
 import org.junit.jupiter.api.Test;
 
@@ -44,6 +45,23 @@ public class TestV8ValueDataView extends BaseTestJavetRuntime {
             for (int i = 0; i < byteLength; i++) {
                 assertEquals(i, v8ValueDataView.getInt8(i));
             }
+        }
+    }
+
+    @Test
+    public void testGetBufferIgnoresJavaScriptGetter() throws JavetException {
+        try (V8ValueDataView v8ValueDataView = v8Runtime.getExecutor(
+                "const dataView = new DataView(new SharedArrayBuffer(8), 3, 2);\n" +
+                "Object.defineProperty(dataView, 'buffer', {\n" +
+                "  get() { throw new Error('Unexpected access to dataView.buffer.'); }\n" +
+                "});").execute();
+             V8ValueArrayBuffer v8ValueArrayBuffer = v8ValueDataView.getBuffer()) {
+            assertEquals(V8ValueType.SharedArrayBuffer, v8ValueArrayBuffer.getType());
+            assertEquals(8, v8ValueArrayBuffer.getByteBuffer().capacity());
+            v8ValueDataView.setInt8(0, (byte) 42);
+            assertEquals(42, v8ValueArrayBuffer.getByteBuffer().get(3));
+            v8ValueArrayBuffer.getByteBuffer().put(4, (byte) 7);
+            assertEquals(7, v8ValueDataView.getInt8(1));
         }
     }
 

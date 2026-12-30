@@ -11,6 +11,7 @@ Release Notes 6.0.x
 * Fixed a regression in Node.js mode where ``V8Runtime.await()`` blocked ``V8ValueFunction.call()`` on other threads
 * Added ``copyContents()`` to ``V8ValueTypedArray`` to copy only the bytes in the typed array view into a new Java ``byte[]``
 * Changed ``V8Runtime.createV8ValueTypedArray()`` to use the native V8 API in both V8 and Node.js modes without calling global JavaScript constructors
+* Changed ``V8ValueTypedArray.getBuffer()`` and ``V8ValueDataView.getBuffer()`` to retrieve the backing buffer directly from V8 in both V8 and Node.js modes
 
 6.0.5
 -----
