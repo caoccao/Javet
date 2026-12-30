@@ -2501,15 +2501,18 @@ public interface IV8Native {
     byte[] typedArrayCopyContents(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     /**
-     * Create a zero-initialized typed array.
+     * Create a typed array over a new or existing buffer.
      *
-     * @param v8RuntimeHandle the V8 runtime handle
-     * @param v8ValueType     the V8 typed array type
-     * @param length          the number of elements
+     * @param v8RuntimeHandle          the V8 runtime handle
+     * @param v8ValueArrayBufferHandle the backing buffer handle, or zero to allocate a new buffer
+     * @param v8ValueType              the V8 typed array type
+     * @param byteOffset               the byte offset in the buffer
+     * @param length                   the number of elements, or a negative value to omit the length for an existing buffer
      * @return the typed array or null if the length is invalid
      * @since 6.0.6
      */
-    Object typedArrayCreate(long v8RuntimeHandle, int v8ValueType, int length);
+    Object typedArrayCreate(
+            long v8RuntimeHandle, long v8ValueArrayBufferHandle, int v8ValueType, int byteOffset, int length);
 
     /**
      * Unlock the V8 runtime from the current thread.

@@ -1328,7 +1328,17 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
 
     @Override
     @CheckReturnValue
-    public V8ValueTypedArray createV8ValueTypedArray(V8ValueType type, int length) throws JavetException {
+    public V8ValueTypedArray createV8ValueTypedArray(
+            V8ValueType type, V8ValueArrayBuffer v8ValueArrayBuffer, int byteOffset, int length) throws JavetException {
+        final long v8ValueArrayBufferHandle;
+        if (v8ValueArrayBuffer == null && byteOffset == 0) {
+            v8ValueArrayBufferHandle = INVALID_HANDLE;
+        } else {
+            if (Objects.requireNonNull(v8ValueArrayBuffer).checkV8Runtime() != this) {
+                throw new IllegalArgumentException(ERROR_ARRAY_BUFFER_MUST_BELONG_TO_THIS_V8_RUNTIME);
+            }
+            v8ValueArrayBufferHandle = v8ValueArrayBuffer.getHandle();
+        }
         switch (type) {
             case Int8Array:
             case Uint8Array:
@@ -1346,7 +1356,7 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
                     return null;
                 }
                 V8ValueTypedArray v8ValueTypedArray = (V8ValueTypedArray) v8Native.typedArrayCreate(
-                        handle, type.getId(), length);
+                        handle, v8ValueArrayBufferHandle, type.getId(), byteOffset, length);
                 if (v8ValueTypedArray == null) {
                     String message = V8ErrorTemplate.rangeErrorInvalidTypedArrayLength(length);
                     String detailedMessage = V8ValueErrorType.RangeError.getName() + ": " + message;

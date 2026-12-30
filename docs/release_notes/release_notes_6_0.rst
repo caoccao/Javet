@@ -19,6 +19,7 @@ Release Notes 6.0.x
 * Changed ``V8Runtime.createV8ValueDataView()`` to create views natively in both V8 and Node.js modes without looking up the global ``DataView`` constructor
 * Added native inspection of current and maximum byte lengths, detachability, detachment, immutability, and resizability for ``ArrayBuffer`` and ``SharedArrayBuffer`` in both V8 and Node.js modes
 * Added ``V8ValueObject.getPropertyAttributes()`` to inspect own and inherited property flags natively and distinguish missing properties from unrestricted ones in both V8 and Node.js modes
+* Added ``createV8ValueTypedArray()`` overloads to ``V8Runtime`` and ``V8Scope`` for zero-copy, fixed-length or length-tracking views over existing ``ArrayBuffer`` and ``SharedArrayBuffer`` instances in both V8 and Node.js modes
 
 6.0.5
 -----

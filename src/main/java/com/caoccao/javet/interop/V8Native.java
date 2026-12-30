@@ -769,7 +769,8 @@ class V8Native implements IV8Native {
     public native byte[] typedArrayCopyContents(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
-    public native Object typedArrayCreate(long v8RuntimeHandle, int v8ValueType, int length);
+    public native Object typedArrayCreate(
+            long v8RuntimeHandle, long v8ValueArrayBufferHandle, int v8ValueType, int byteOffset, int length);
 
     @Override
     public native boolean unlockV8Runtime(long v8RuntimeHandle);

@@ -21,9 +21,13 @@ import com.caoccao.javet.enums.V8ValueType;
 import com.caoccao.javet.exceptions.JavetError;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.exceptions.JavetExecutionException;
+import com.caoccao.javet.interop.V8Runtime;
+import com.caoccao.javet.interop.V8Scope;
 import com.caoccao.javet.utils.Float16;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
+import java.nio.ByteBuffer;
 import java.util.Random;
 import java.util.stream.IntStream;
 
@@ -182,6 +186,39 @@ public class TestV8ValueTypedArray extends BaseTestJavetRuntime {
     }
 
     @Test
+    public void testCreateTypedArrayForAllTypesOverExistingBuffers() throws JavetException {
+        V8ValueType[] types = new V8ValueType[]{
+                V8ValueType.Int8Array, V8ValueType.Uint8Array, V8ValueType.Uint8ClampedArray,
+                V8ValueType.Int16Array, V8ValueType.Uint16Array, V8ValueType.Float16Array,
+                V8ValueType.Int32Array, V8ValueType.Uint32Array, V8ValueType.Float32Array,
+                V8ValueType.BigInt64Array, V8ValueType.BigUint64Array, V8ValueType.Float64Array,
+        };
+        for (String bufferType : new String[]{"ArrayBuffer", "SharedArrayBuffer"}) {
+            try (V8ValueArrayBuffer buffer = v8Runtime.getExecutor("new " + bufferType + "(24)").execute()) {
+                for (V8ValueType type : types) {
+                    final int size = v8Runtime.getExecutor(type.getName() + ".BYTES_PER_ELEMENT").executeInteger();
+                    try (V8ValueTypedArray whole = v8Runtime.createV8ValueTypedArray(type, buffer);
+                         V8ValueTypedArray tail = v8Runtime.createV8ValueTypedArray(type, buffer, 8);
+                         V8ValueTypedArray view = v8Runtime.createV8ValueTypedArray(type, buffer, 8, 8 / size);
+                         V8ValueArrayBuffer backingBuffer = view.getBuffer()) {
+                        assertTrue(buffer.strictEquals(backingBuffer));
+                        assertEquals(type, whole.getType());
+                        assertEquals(24 / size, whole.getLength());
+                        assertEquals(0, whole.getByteOffset());
+                        assertEquals(type, tail.getType());
+                        assertEquals(16 / size, tail.getLength());
+                        assertEquals(8, tail.getByteOffset());
+                        assertEquals(type, view.getType());
+                        assertEquals(8 / size, view.getLength());
+                        assertEquals(8, view.getByteOffset());
+                        assertEquals(8, view.getByteLength());
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     public void testCreateTypedArrayIgnoresGlobalConstructor() throws JavetException {
         v8Runtime.getExecutor("Object.defineProperty(globalThis, 'Int8Array', {\n" +
                 "  get() { throw new Error('Unexpected access to the Int8Array constructor.'); }\n" +
@@ -199,13 +236,173 @@ public class TestV8ValueTypedArray extends BaseTestJavetRuntime {
     }
 
     @Test
+    public void testCreateTypedArrayInScope() throws JavetException {
+        try (V8ValueArrayBuffer buffer = v8Runtime.createV8ValueArrayBuffer(8)) {
+            final int referenceCount = v8Runtime.getReferenceCount();
+            try (V8Scope scope = v8Runtime.getV8Scope()) {
+                assertArrayEquals(new byte[8], scope.createV8ValueTypedArray(V8ValueType.Int32Array, 2).copyContents());
+                assertEquals(2, scope.createV8ValueTypedArray(V8ValueType.Int32Array, buffer).getLength());
+                assertEquals(0, scope.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 8).getLength());
+                assertEquals(0, scope.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 8, 0).getLength());
+            }
+            assertEquals(referenceCount, v8Runtime.getReferenceCount());
+            assertEquals(8, buffer.getByteLength());
+        }
+        try (V8ValueArrayBuffer buffer = v8Runtime.createV8ValueArrayBuffer(0);
+             V8ValueTypedArray view = v8Runtime.createV8ValueTypedArray(V8ValueType.Float64Array, buffer)) {
+            assertEquals(0, view.getLength());
+        }
+    }
+
+    @Test
+    public void testCreateTypedArraySharesExistingBuffer() throws JavetException {
+        v8Runtime.getExecutor("Object.defineProperty(globalThis, 'Uint8Array', {\n" +
+                "  get() { throw new Error('Unexpected constructor lookup'); }\n" +
+                "});").executeVoid();
+        for (String bufferType : new String[]{"ArrayBuffer", "SharedArrayBuffer"}) {
+            try (V8ValueArrayBuffer buffer = v8Runtime.getExecutor("new " + bufferType + "(6)").execute()) {
+                ByteBuffer bytes = buffer.getByteBuffer();
+                bytes.put(3, (byte) 42);
+                bytes.position(1);
+                bytes.limit(2);
+                try (V8ValueTypedArray view = v8Runtime.createV8ValueTypedArray(V8ValueType.Uint8Array, buffer, 3, 2)) {
+                    assertEquals(1, bytes.position());
+                    assertEquals(2, bytes.limit());
+                    assertArrayEquals(new byte[]{42, 0}, view.copyContents());
+                    assertTrue(view.set(1, 7));
+                    bytes.clear();
+                    assertEquals(7, bytes.get(4));
+                    bytes.put(3, (byte) 11);
+                    assertEquals(11, view.getInteger(0));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testCreateTypedArrayTracksBufferLength() throws JavetException {
+        v8Runtime.getExecutor("Object.defineProperty(globalThis, 'Uint16Array', {\n" +
+                "  get() { throw new Error('Unexpected constructor lookup'); }\n" +
+                "});").executeVoid();
+        for (String bufferType : new String[]{"ArrayBuffer", "SharedArrayBuffer"}) {
+            try (V8ValueArrayBuffer buffer = v8Runtime.getExecutor(
+                    "new " + bufferType + "(5, { maxByteLength: 12 })").execute();
+                 V8ValueTypedArray whole = v8Runtime.createV8ValueTypedArray(V8ValueType.Uint16Array, buffer);
+                 V8ValueTypedArray tail = v8Runtime.createV8ValueTypedArray(V8ValueType.Uint16Array, buffer, 2);
+                 V8ValueTypedArray tracking = v8Runtime.createV8ValueTypedArray(V8ValueType.Uint16Array, buffer, 2, -2);
+                 V8ValueTypedArray fixed = v8Runtime.createV8ValueTypedArray(V8ValueType.Uint16Array, buffer, 2, 1);
+                 V8ValueTypedArray empty = v8Runtime.createV8ValueTypedArray(V8ValueType.Uint16Array, buffer, 2, 0)) {
+                assertEquals(2, whole.getLength());
+                assertEquals(1, tail.getLength());
+                assertEquals(1, tracking.getLength());
+                assertEquals(1, fixed.getLength());
+                assertEquals(0, empty.getLength());
+                JavetExecutionException exception = assertThrows(JavetExecutionException.class,
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Uint16Array, buffer, 8, 1));
+                assertEquals("RangeError: Invalid typed array length: 1",
+                        exception.getScriptingError().getDetailedMessage());
+                if (!buffer.isShared()) {
+                    buffer.invokeVoid("resize", 1);
+                    assertEquals(0, tail.getLength());
+                    assertEquals(0, tracking.getLength());
+                    assertEquals(0, fixed.getLength());
+                }
+                buffer.invokeVoid(buffer.isShared() ? "grow" : "resize", 10);
+                assertEquals(5, whole.getLength());
+                assertEquals(4, tail.getLength());
+                assertEquals(4, tracking.getLength());
+                assertEquals(1, fixed.getLength());
+                assertEquals(0, empty.getLength());
+                try (V8ValueTypedArray added =
+                             v8Runtime.createV8ValueTypedArray(V8ValueType.Uint16Array, buffer, 8, 1)) {
+                    assertTrue(added.set(0, 1234));
+                    assertEquals(1234, tail.getInteger(3));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testCreateTypedArrayWithDetachedBuffer() throws JavetException {
+        try (V8ValueArrayBuffer buffer = v8Runtime.createV8ValueArrayBuffer(4)) {
+            buffer.invokeVoid("transfer");
+            for (Executable create : new Executable[]{
+                    () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Uint8Array, buffer),
+                    () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Uint8Array, buffer, 0, 0)}) {
+                JavetExecutionException exception = assertThrows(JavetExecutionException.class, create);
+                assertEquals("TypeError: Cannot perform Construct on a detached ArrayBuffer",
+                        exception.getScriptingError().getDetailedMessage());
+            }
+        }
+    }
+
+    @Test
+    public void testCreateTypedArrayWithInvalidBuffer() throws JavetException {
+        assertThrows(JavetExecutionException.class, () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int8Array, null));
+        assertThrows(NullPointerException.class,
+                () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int8Array, null, 1, 4));
+        V8ValueArrayBuffer closedBuffer = v8Runtime.createV8ValueArrayBuffer(4);
+        closedBuffer.close();
+        assertEquals(JavetError.RuntimeAlreadyClosed, assertThrows(JavetException.class,
+                () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int8Array, closedBuffer)).getError());
+        try (V8Runtime otherRuntime = v8Host.createV8Runtime();
+             V8ValueArrayBuffer buffer = otherRuntime.createV8ValueArrayBuffer(4)) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int8Array, buffer, 0, 4));
+        }
+        try (V8ValueArrayBuffer buffer = v8Runtime.createV8ValueArrayBuffer(4)) {
+            assertEquals(JavetError.NotSupported, assertThrows(JavetException.class,
+                    () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Array, buffer)).getError());
+        }
+    }
+
+    @Test
+    public void testCreateTypedArrayWithInvalidBufferRange() throws JavetException {
+        for (String bufferType : new String[]{"ArrayBuffer", "SharedArrayBuffer"}) {
+            try (V8ValueArrayBuffer buffer = v8Runtime.getExecutor("new " + bufferType + "(9)").execute()) {
+                for (Executable create : new Executable[]{
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int16Array, buffer),
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int8Array, buffer, -1),
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int8Array, buffer, 10),
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 2, 1),
+                        // The remaining five bytes cannot form a whole number of Int32 elements.
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 4, -1),
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 4, 2),
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Uint8Array, buffer, Integer.MAX_VALUE, 0),
+                        () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Float64Array, buffer, 0, Integer.MAX_VALUE)}) {
+                    JavetExecutionException exception = assertThrows(JavetExecutionException.class, create);
+                    assertTrue(exception.getScriptingError().getDetailedMessage().startsWith("RangeError:"));
+                }
+                try (V8ValueTypedArray view = v8Runtime.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 4, 1)) {
+                    assertEquals(4, view.getByteLength());
+                }
+            }
+        }
+    }
+
+    @Test
     public void testCreateTypedArrayWithInvalidLength() {
-        for (final int length : new int[]{-1, Integer.MAX_VALUE / Double.BYTES + 1}) {
+        for (final int length : new int[]{Integer.MIN_VALUE, -1, Integer.MAX_VALUE / Double.BYTES + 1}) {
             JavetExecutionException exception = assertThrows(
                     JavetExecutionException.class,
                     () -> v8Runtime.createV8ValueTypedArray(V8ValueType.Float64Array, length));
             assertEquals("RangeError: Invalid typed array length: " + length,
                     exception.getScriptingError().getDetailedMessage());
+        }
+    }
+
+    @Test
+    public void testCreateTypedArrayWithNegativeLength() throws JavetException {
+        for (String bufferType : new String[]{"ArrayBuffer", "SharedArrayBuffer"}) {
+            try (V8ValueArrayBuffer buffer = v8Runtime.getExecutor("new " + bufferType + "(12)").execute()) {
+                for (int length : new int[]{-1, -2, Integer.MIN_VALUE}) {
+                    try (V8ValueTypedArray view =
+                                 v8Runtime.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 4, length)) {
+                        assertEquals(4, view.getByteOffset());
+                        assertEquals(2, view.getLength());
+                    }
+                }
+            }
         }
     }
 
