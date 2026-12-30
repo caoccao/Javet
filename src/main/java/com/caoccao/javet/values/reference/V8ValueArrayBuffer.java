@@ -193,7 +193,9 @@ public class V8ValueArrayBuffer extends V8ValueObject {
     }
 
     /**
-     * Gets the underlying byte buffer.
+     * Gets the underlying byte buffer. Its capacity is fixed when this wrapper is created.
+     * After a resize, retrieve a fresh wrapper before accessing the bytes. After detachment,
+     * the byte buffer and the methods that read or write it must no longer be used.
      *
      * @return the byte buffer
      */
@@ -202,13 +204,13 @@ public class V8ValueArrayBuffer extends V8ValueObject {
     }
 
     /**
-     * Gets the byte length of this ArrayBuffer.
+     * Gets the current byte length directly from V8, including changes made by JavaScript.
      *
-     * @return the byte length
-     * @throws JavetException the javet exception
+     * @return the byte length, or zero if detached
+     * @throws JavetException if the buffer is closed or the length exceeds {@link Integer#MAX_VALUE}
      */
     public int getByteLength() throws JavetException {
-        return getInteger(PROPERTY_BYTE_LENGTH);
+        return checkV8Runtime().getV8Internal().arrayBufferGetByteLength(this);
     }
 
     /**
@@ -220,9 +222,77 @@ public class V8ValueArrayBuffer extends V8ValueObject {
         return byteOrder;
     }
 
+    /**
+     * Gets the maximum byte length of this buffer. For a fixed-length buffer,
+     * this equals its current byte length.
+     *
+     * @return the maximum byte length, or zero if detached
+     * @throws JavetException if the buffer is closed
+     * @since 6.0.6
+     */
+    public long getMaxByteLength() throws JavetException {
+        return checkV8Runtime().getV8Internal().arrayBufferGetMaxByteLength(this);
+    }
+
     @Override
     public V8ValueType getType() {
         return V8ValueType.ArrayBuffer;
+    }
+
+    /**
+     * Checks whether V8 marks this buffer as detachable. Use {@link #isDetached()}
+     * to check whether detachment has already occurred.
+     *
+     * @return true if detachable, always false for shared or immutable buffers
+     * @throws JavetException if the buffer is closed
+     * @since 6.0.6
+     */
+    public boolean isDetachable() throws JavetException {
+        return checkV8Runtime().getV8Internal().arrayBufferIsDetachable(this);
+    }
+
+    /**
+     * Checks whether this buffer has been detached from its backing store.
+     *
+     * @return true if detached, always false for shared buffers
+     * @throws JavetException if the buffer is closed
+     * @since 6.0.6
+     */
+    public boolean isDetached() throws JavetException {
+        return checkV8Runtime().getV8Internal().arrayBufferIsDetached(this);
+    }
+
+    /**
+     * Checks whether the bytes of this buffer are immutable.
+     *
+     * @return true if immutable, always false for shared buffers
+     * @throws JavetException if the buffer is closed
+     * @since 6.0.6
+     */
+    public boolean isImmutable() throws JavetException {
+        return checkV8Runtime().getV8Internal().arrayBufferIsImmutable(this);
+    }
+
+    /**
+     * Checks whether this buffer was created as a resizable ArrayBuffer or a growable
+     * SharedArrayBuffer. A resizable ArrayBuffer retains this flag after detachment.
+     *
+     * @return true if the buffer is resizable or growable
+     * @throws JavetException if the buffer is closed
+     * @since 6.0.6
+     */
+    public boolean isResizableByUserJavaScript() throws JavetException {
+        return checkV8Runtime().getV8Internal().arrayBufferIsResizableByUserJavaScript(this);
+    }
+
+    /**
+     * Checks whether this buffer is shared.
+     *
+     * @return true for a SharedArrayBuffer
+     * @since 6.0.6
+     */
+    public boolean isShared() {
+        return getType() == V8ValueType.SharedArrayBuffer;
     }
 
     /**

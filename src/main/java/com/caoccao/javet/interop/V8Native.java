@@ -49,6 +49,24 @@ class V8Native implements IV8Native {
     public native Object arrayBufferCreate(long v8RuntimeHandle, ByteBuffer byteBuffer);
 
     @Override
+    public native int arrayBufferGetByteLength(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native long arrayBufferGetMaxByteLength(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native boolean arrayBufferIsDetachable(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native boolean arrayBufferIsDetached(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native boolean arrayBufferIsImmutable(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native boolean arrayBufferIsResizableByUserJavaScript(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
     public native Object arrayBufferViewGetBuffer(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override

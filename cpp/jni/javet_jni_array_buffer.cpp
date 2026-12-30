@@ -160,6 +160,89 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCre
     return Javet::Converter::ToExternalV8ValueUndefined(jniEnv, v8Runtime);
 }
 
+JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferGetByteLength
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    size_t byteLength;
+    if (v8LocalValue->IsArrayBuffer()) {
+        byteLength = v8LocalValue.As<v8::ArrayBuffer>()->ByteLength();
+    }
+    else if (v8LocalValue->IsSharedArrayBuffer()) {
+        byteLength = v8LocalValue.As<v8::SharedArrayBuffer>()->ByteLength();
+    }
+    else {
+        Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Expected an ArrayBuffer or SharedArrayBuffer.");
+        return 0;
+    }
+    if (byteLength > static_cast<size_t>(std::numeric_limits<jint>::max())) {
+        Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Array buffer is too large for a Java ByteBuffer.");
+        return 0;
+    }
+    return static_cast<jint>(byteLength);
+}
+
+JNIEXPORT jlong JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferGetMaxByteLength
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    if (v8LocalValue->IsArrayBuffer()) {
+        auto v8LocalArrayBuffer = v8LocalValue.As<v8::ArrayBuffer>();
+        // V8 retains the original maximum after detachment, but JavaScript reports zero.
+        return v8LocalArrayBuffer->WasDetached() ? 0 : static_cast<jlong>(v8LocalArrayBuffer->MaxByteLength());
+    }
+    if (v8LocalValue->IsSharedArrayBuffer()) {
+        return static_cast<jlong>(v8LocalValue.As<v8::SharedArrayBuffer>()->MaxByteLength());
+    }
+    Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Expected an ArrayBuffer or SharedArrayBuffer.");
+    return 0;
+}
+
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsDetachable
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    if (v8LocalValue->IsArrayBuffer()) {
+        auto v8LocalArrayBuffer = v8LocalValue.As<v8::ArrayBuffer>();
+#ifdef ENABLE_NODE
+        // Node's V8 does not account for immutability in IsDetachable().
+        if (v8LocalArrayBuffer->IsImmutable()) {
+            return false;
+        }
+#endif
+        return v8LocalArrayBuffer->IsDetachable();
+    }
+    return false;
+}
+
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsDetached
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    return v8LocalValue->IsArrayBuffer() && v8LocalValue.As<v8::ArrayBuffer>()->WasDetached();
+}
+
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsImmutable
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    return v8LocalValue->IsArrayBuffer() && v8LocalValue.As<v8::ArrayBuffer>()->IsImmutable();
+}
+
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsResizableByUserJavaScript
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle) {
+    RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    if (v8LocalValue->IsArrayBuffer()) {
+        return v8LocalValue.As<v8::ArrayBuffer>()->IsResizableByUserJavaScript();
+    }
+    if (v8LocalValue->IsSharedArrayBuffer()) {
+#ifdef ENABLE_NODE
+        // For shared WebAssembly memory, growability belongs to the buffer and can
+        // differ from the backing store. Node's SharedArrayBuffer lacks the accessor.
+        return v8::internal::Cast<V8InternalJSArrayBuffer>(
+            v8::Utils::OpenHandle(*v8LocalValue))->is_resizable_by_js();
+#else
+        return v8LocalValue.As<v8::SharedArrayBuffer>()->IsResizableByUserJavaScript();
+#endif
+    }
+    return false;
+}
+
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferViewGetBuffer
 (JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle, jint v8ValueType) {
     RUNTIME_AND_VALUE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);

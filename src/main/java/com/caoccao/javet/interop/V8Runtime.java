@@ -552,6 +552,74 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     }
 
     /**
+     * Gets the current byte length of an array buffer.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return the current byte length, or zero if detached
+     * @throws JavetException if the length exceeds the Java integer range
+     * @since 6.0.6
+     */
+    @SuppressWarnings("RedundantThrows")
+    int arrayBufferGetByteLength(V8ValueArrayBuffer v8ValueArrayBuffer) throws JavetException {
+        return v8Native.arrayBufferGetByteLength(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Gets the maximum byte length of an array buffer.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return the maximum byte length, or zero if detached
+     * @since 6.0.6
+     */
+    long arrayBufferGetMaxByteLength(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferGetMaxByteLength(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Checks whether an array buffer is detachable.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if detachable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsDetachable(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferIsDetachable(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Checks whether an array buffer has been detached.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if detached
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsDetached(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferIsDetached(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Checks whether the contents of an array buffer are immutable.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if immutable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsImmutable(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferIsImmutable(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Checks whether an array buffer is resizable or growable by JavaScript.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if resizable or growable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsResizableByUserJavaScript(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferIsResizableByUserJavaScript(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
      * Gets the backing buffer of a typed array or DataView.
      *
      * @param iV8ValueObject the typed array or DataView

@@ -71,6 +71,66 @@ public interface IV8Native {
     Object arrayBufferCreate(long v8RuntimeHandle, ByteBuffer byteBuffer);
 
     /**
+     * Get the current byte length of an array buffer.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the array buffer handle
+     * @return the current byte length, or zero if detached
+     * @since 6.0.6
+     */
+    int arrayBufferGetByteLength(long v8RuntimeHandle, long v8ValueHandle);
+
+    /**
+     * Get the maximum byte length of an array buffer.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the array buffer handle
+     * @return the maximum byte length, or zero if detached
+     * @since 6.0.6
+     */
+    long arrayBufferGetMaxByteLength(long v8RuntimeHandle, long v8ValueHandle);
+
+    /**
+     * Check whether an array buffer is detachable.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the array buffer handle
+     * @return true if detachable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsDetachable(long v8RuntimeHandle, long v8ValueHandle);
+
+    /**
+     * Check whether an array buffer has been detached.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the array buffer handle
+     * @return true if detached
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsDetached(long v8RuntimeHandle, long v8ValueHandle);
+
+    /**
+     * Check whether the contents of an array buffer are immutable.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the array buffer handle
+     * @return true if immutable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsImmutable(long v8RuntimeHandle, long v8ValueHandle);
+
+    /**
+     * Check whether an array buffer is resizable or growable by JavaScript.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the array buffer handle
+     * @return true if resizable or growable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsResizableByUserJavaScript(long v8RuntimeHandle, long v8ValueHandle);
+
+    /**
      * Get the backing buffer of a typed array or DataView.
      *
      * @param v8RuntimeHandle the V8 runtime handle

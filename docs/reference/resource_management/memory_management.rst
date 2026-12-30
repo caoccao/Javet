@@ -101,11 +101,20 @@ Usage 2 with V8 Runtime
 Alternative Option: ArrayBuffer
 ===============================
 
-The ArrayBuffer object is used to represent a generic, fixed-length raw binary data buffer.
+An ``ArrayBuffer`` holds raw bytes and can be fixed-length or resizable. A ``SharedArrayBuffer`` can be fixed-length or growable. JavaScript accesses the bytes through a typed array or a ``DataView``.
 
-It is an array of bytes, often referred to in other languages as a "byte array".You cannot directly manipulate the contents of an ArrayBuffer; instead, you create one of the typed array objects or a DataView object which represents the buffer in a specific format, and use that to read and write the contents of the buffer.
+In Javet, call ``getBuffer()`` on a typed array or a ``DataView`` to get its backing buffer. The buffer's ``getByteBuffer()`` method gives Java direct access to the same memory.
 
-Javet offers complete support to all the typed arrays as well as ``DataView`` as following. There is a ``java.nio.ByteBuffer`` inside every typed array and ``DataView``. That ``ByteBuffer`` directly links to the corresponding backing store of V8 typed array. In other words, Javet and V8 can both access the same address to achieve zero memory copy. Please consider using typed array in performance sensitive scenarios.
+Since 6.0.6, ``V8ValueArrayBuffer`` and ``V8ValueSharedArrayBuffer`` expose the following state in both V8 and Node.js modes.
+
+* ``getByteLength()`` reads the current length directly from V8. ``getMaxByteLength()`` returns the maximum length as a Java ``long``. Both return zero after detachment.
+* ``isDetached()`` distinguishes a detached buffer from an attached, empty buffer. ``isDetachable()`` reports whether V8 marks the buffer as detachable.
+* ``isShared()`` identifies a shared buffer. ``isResizableByUserJavaScript()`` identifies a resizable buffer or a growable shared buffer, even at its maximum length.
+* ``isImmutable()`` reports whether the buffer's bytes are immutable.
+
+.. warning::
+
+   A Java ``ByteBuffer`` keeps its original capacity. After a resize, retrieve a fresh buffer wrapper before accessing the bytes. Stop using the original ``ByteBuffer`` after detachment, and avoid writes to immutable buffers.
 
 +-------------------+-----------------------------+---------------+------------------------------------------------------------------------------------+---------------------+-------------------------------+
 |        Type       |         Value Range         | Size in bytes |                                     Description                                    |     Web IDL type    |       Equivalent C type       |

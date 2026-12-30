@@ -41,6 +41,54 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCre
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferGetByteLength
+ * Signature: (JJ)I
+ */
+JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferGetByteLength
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferGetMaxByteLength
+ * Signature: (JJ)J
+ */
+JNIEXPORT jlong JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferGetMaxByteLength
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferIsDetachable
+ * Signature: (JJ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsDetachable
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferIsDetached
+ * Signature: (JJ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsDetached
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferIsImmutable
+ * Signature: (JJ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsImmutable
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferIsResizableByUserJavaScript
+ * Signature: (JJ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsResizableByUserJavaScript
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    arrayBufferViewGetBuffer
  * Signature: (JJI)Ljava/lang/Object;
  */
