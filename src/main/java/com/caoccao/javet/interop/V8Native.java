@@ -111,6 +111,9 @@ class V8Native implements IV8Native {
     public native long createV8Runtime(Object runtimeOptions);
 
     @Override
+    public native Object dataViewCreate(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
     public native Object doubleObjectCreate(long v8RuntimeHandle, double doubleValue);
 
     @Override

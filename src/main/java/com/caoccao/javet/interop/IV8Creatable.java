@@ -120,11 +120,13 @@ public interface IV8Creatable {
     V8ValueBooleanObject createV8ValueBooleanObject(boolean booleanValue) throws JavetException;
 
     /**
-     * Create V8 value data view.
+     * Create a DataView over the entire ArrayBuffer or SharedArrayBuffer without
+     * looking up the global DataView constructor. The view tracks changes in buffer length.
      *
-     * @param v8ValueArrayBuffer the V8 value array buffer
+     * @param v8ValueArrayBuffer the backing buffer from this runtime
      * @return the V8 value data view
-     * @throws JavetException the javet exception
+     * @throws IllegalArgumentException if the buffer belongs to a different runtime
+     * @throws JavetException           if the buffer is closed or detached
      * @since 0.7.2
      */
     @CheckReturnValue

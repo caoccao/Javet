@@ -78,6 +78,13 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     protected static final String ERROR_ARRAY_BUFFERS_MUST_BELONG_TO_THE_SAME_V8_RUNTIME =
             "Array buffers must belong to the same V8 runtime.";
     /**
+     * The array buffer must belong to this V8 runtime.
+     *
+     * @since 6.0.6
+     */
+    protected static final String ERROR_ARRAY_BUFFER_MUST_BELONG_TO_THIS_V8_RUNTIME =
+            "Array buffer must belong to this V8 runtime.";
+    /**
      * The array buffer offsets and byte count must be non-negative.
      *
      * @since 6.0.6
@@ -145,12 +152,6 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
      * @since 0.7.0
      */
     static final long INVALID_HANDLE = 0L;
-    /**
-     * The Property data view.
-     *
-     * @since 0.7.2
-     */
-    static final String PROPERTY_DATA_VIEW = "DataView";
     /**
      * The V8 value boolean false index.
      *
@@ -1066,14 +1067,10 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     @CheckReturnValue
     @Override
     public V8ValueDataView createV8ValueDataView(V8ValueArrayBuffer v8ValueArrayBuffer) throws JavetException {
-        Objects.requireNonNull(v8ValueArrayBuffer);
-        try (V8Value v8Value = getExecutor(PROPERTY_DATA_VIEW).execute()) {
-            if (v8Value instanceof V8ValueFunction) {
-                V8ValueFunction v8ValueFunction = (V8ValueFunction) v8Value;
-                return v8ValueFunction.callAsConstructor(v8ValueArrayBuffer);
-            }
+        if (Objects.requireNonNull(v8ValueArrayBuffer).checkV8Runtime() != this) {
+            throw new IllegalArgumentException(ERROR_ARRAY_BUFFER_MUST_BELONG_TO_THIS_V8_RUNTIME);
         }
-        throw new JavetException(JavetError.NotSupported, SimpleMap.of(PARAMETER_FEATURE, PROPERTY_DATA_VIEW));
+        return (V8ValueDataView) v8Native.dataViewCreate(handle, v8ValueArrayBuffer.getHandle());
     }
 
     @Override

@@ -279,6 +279,16 @@ public interface IV8Native {
     long createV8Runtime(Object runtimeOptions);
 
     /**
+     * Create a DataView over the entire ArrayBuffer or SharedArrayBuffer.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the array buffer handle
+     * @return the DataView
+     * @since 6.0.6
+     */
+    Object dataViewCreate(long v8RuntimeHandle, long v8ValueHandle);
+
+    /**
      * Create a Number object wrapper from a double.
      *
      * @param v8RuntimeHandle the V8 runtime handle

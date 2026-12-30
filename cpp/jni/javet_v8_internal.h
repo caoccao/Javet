@@ -42,6 +42,8 @@
 #include <src/objects/objects.h>
 #include <src/objects/objects-inl.h>
 #include <src/api/api-inl.h>
+#include <src/objects/contexts-inl.h>
+#include <src/objects/js-array-buffer-inl.h>
 #include <src/objects/js-function-inl.h>
 #include <src/objects/shared-function-info-inl.h>
 #include <src/objects/string-set-inl.h>
@@ -70,6 +72,7 @@ using V8InternalFlagList = v8::internal::FlagList;
 using V8InternalHeapObject = v8::internal::HeapObject;
 using V8InternalIncrementalStringBuilder = v8::internal::IncrementalStringBuilder;
 using V8InternalIsolate = v8::internal::Isolate;
+using V8InternalJSArrayBuffer = v8::internal::JSArrayBuffer;
 using V8InternalJSFunction = v8::internal::JSFunction;
 using V8InternalJSObject = v8::internal::JSObject;
 using V8InternalModule = v8::internal::Module;
