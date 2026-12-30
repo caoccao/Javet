@@ -81,6 +81,31 @@ public class V8ValueArrayBuffer extends V8ValueObject {
     }
 
     /**
+     * Copies up to {@code bytesToCopy} bytes directly from this buffer to the target.
+     * Overlapping ranges are supported. The copy stops at the end of either buffer
+     * and ignores the positions and limits of both Java byte buffers, leaving them unchanged.
+     * <p>
+     * In Node.js mode, both buffers must be ArrayBuffers or both must be SharedArrayBuffers.
+     * Standalone V8 also supports copying between the two kinds.
+     *
+     * @param sourceStart              the starting byte offset in this buffer
+     * @param bytesToCopy              the maximum number of bytes to copy
+     * @param targetV8ValueArrayBuffer the target buffer in the same V8 runtime
+     * @param targetStart              the starting byte offset in the target buffer
+     * @return the number of bytes copied, or zero if either buffer is detached or the target is immutable
+     * @throws IllegalArgumentException if an offset or the byte count is negative, or the runtimes differ
+     * @throws JavetException           if either buffer is closed or the copy is not supported
+     * @throws NullPointerException     if the target buffer is null
+     * @since 6.0.6
+     */
+    public int copyArrayBufferBytes(
+            int sourceStart, int bytesToCopy, V8ValueArrayBuffer targetV8ValueArrayBuffer, int targetStart)
+            throws JavetException {
+        return checkV8Runtime().getV8Internal().arrayBufferCopyBytes(
+                this, sourceStart, bytesToCopy, Objects.requireNonNull(targetV8ValueArrayBuffer), targetStart);
+    }
+
+    /**
      * Copies the given byte array into this ArrayBuffer.
      * <p>
      * It advances the position of the byte buffer to the capacity.

@@ -38,6 +38,11 @@ class V8Native implements IV8Native {
     public native void allowCodeGenerationFromStrings(long v8RuntimeHandle, boolean allow);
 
     @Override
+    public native int arrayBufferCopyBytes(
+            long v8RuntimeHandle, long sourceV8ValueHandle, int sourceStart, int bytesToCopy,
+            long targetV8ValueHandle, int targetStart);
+
+    @Override
     public native Object arrayBufferCreate(long v8RuntimeHandle, int length);
 
     @Override

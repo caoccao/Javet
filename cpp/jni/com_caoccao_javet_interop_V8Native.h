@@ -17,6 +17,14 @@ JNIEXPORT void JNICALL Java_com_caoccao_javet_interop_V8Native_allowCodeGenerati
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferCopyBytes
+ * Signature: (JJIIJI)I
+ */
+JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCopyBytes
+  (JNIEnv *, jobject, jlong, jlong, jint, jint, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    arrayBufferCreate
  * Signature: (JI)Ljava/lang/Object;
  */

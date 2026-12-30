@@ -71,6 +71,20 @@ import static com.caoccao.javet.exceptions.JavetError.PARAMETER_FEATURE;
 @SuppressWarnings("unchecked")
 public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     /**
+     * The array buffers must belong to the same V8 runtime.
+     *
+     * @since 6.0.6
+     */
+    protected static final String ERROR_ARRAY_BUFFERS_MUST_BELONG_TO_THE_SAME_V8_RUNTIME =
+            "Array buffers must belong to the same V8 runtime.";
+    /**
+     * The array buffer offsets and byte count must be non-negative.
+     *
+     * @since 6.0.6
+     */
+    protected static final String ERROR_ARRAY_BUFFER_OFFSETS_AND_BYTE_COUNT_MUST_BE_NON_NEGATIVE =
+            "Array buffer offsets and byte count must be non-negative.";
+    /**
      * The constant ERROR_BYTE_BUFFER_MUST_BE_DIRECT.
      *
      * @since 2.2.0
@@ -504,6 +518,36 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
         if (!isClosed()) {
             v8Native.allowCodeGenerationFromStrings(handle, allow);
         }
+    }
+
+    /**
+     * Copies bytes between V8 array buffers.
+     *
+     * @param sourceV8ValueArrayBuffer the source array buffer
+     * @param sourceStart              the starting byte offset in the source
+     * @param bytesToCopy              the maximum number of bytes to copy
+     * @param targetV8ValueArrayBuffer the target array buffer
+     * @param targetStart              the starting byte offset in the target
+     * @return the number of bytes copied
+     * @throws JavetException if either buffer is closed or the copy is not supported
+     * @since 6.0.6
+     */
+    int arrayBufferCopyBytes(
+            V8ValueArrayBuffer sourceV8ValueArrayBuffer, int sourceStart, int bytesToCopy,
+            V8ValueArrayBuffer targetV8ValueArrayBuffer, int targetStart) throws JavetException {
+        if (sourceV8ValueArrayBuffer.checkV8Runtime() != this || targetV8ValueArrayBuffer.checkV8Runtime() != this) {
+            throw new IllegalArgumentException(ERROR_ARRAY_BUFFERS_MUST_BELONG_TO_THE_SAME_V8_RUNTIME);
+        }
+        if (sourceStart < 0 || bytesToCopy < 0 || targetStart < 0) {
+            throw new IllegalArgumentException(ERROR_ARRAY_BUFFER_OFFSETS_AND_BYTE_COUNT_MUST_BE_NON_NEGATIVE);
+        }
+        if (jsRuntimeType.isNode() && sourceV8ValueArrayBuffer.getType() != targetV8ValueArrayBuffer.getType()) {
+            throw new JavetException(JavetError.NotSupported, SimpleMap.of(
+                    PARAMETER_FEATURE, "Copying between ArrayBuffer and SharedArrayBuffer in Node.js mode"));
+        }
+        return v8Native.arrayBufferCopyBytes(
+                handle, sourceV8ValueArrayBuffer.getHandle(), sourceStart, bytesToCopy,
+                targetV8ValueArrayBuffer.getHandle(), targetStart);
     }
 
     /**

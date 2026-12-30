@@ -62,6 +62,25 @@ public final class V8Internal {
     }
 
     /**
+     * Copies bytes between V8 array buffers.
+     *
+     * @param sourceV8ValueArrayBuffer the source array buffer
+     * @param sourceStart              the starting byte offset in the source
+     * @param bytesToCopy              the maximum number of bytes to copy
+     * @param targetV8ValueArrayBuffer the target array buffer
+     * @param targetStart              the starting byte offset in the target
+     * @return the number of bytes copied
+     * @throws JavetException if either buffer is closed or the copy is not supported
+     * @since 6.0.6
+     */
+    public int arrayBufferCopyBytes(
+            V8ValueArrayBuffer sourceV8ValueArrayBuffer, int sourceStart, int bytesToCopy,
+            V8ValueArrayBuffer targetV8ValueArrayBuffer, int targetStart) throws JavetException {
+        return v8Runtime.arrayBufferCopyBytes(
+                sourceV8ValueArrayBuffer, sourceStart, bytesToCopy, targetV8ValueArrayBuffer, targetStart);
+    }
+
+    /**
      * Gets the backing buffer of a typed array or DataView.
      *
      * @param iV8ValueObject the typed array or DataView

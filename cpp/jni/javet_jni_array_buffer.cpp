@@ -49,6 +49,34 @@ namespace {
 }
 #endif
 
+JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCopyBytes
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong sourceV8ValueHandle, jint sourceStart,
+    jint bytesToCopy, jlong targetV8ValueHandle, jint targetStart) {
+    if (sourceStart < 0 || bytesToCopy < 0 || targetStart < 0) {
+        Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Array buffer offsets and byte count must be non-negative.");
+        return 0;
+    }
+    RUNTIME_AND_2_VALUES_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, sourceV8ValueHandle, targetV8ValueHandle);
+#ifdef ENABLE_NODE
+    if (v8LocalValue1->IsArrayBuffer() && v8LocalValue2->IsArrayBuffer()) {
+        return static_cast<jint>(v8LocalValue1.As<v8::ArrayBuffer>()->CopyArrayBufferBytes(
+            sourceStart, bytesToCopy, v8LocalValue2.As<v8::ArrayBuffer>(), targetStart));
+    }
+    if (v8LocalValue1->IsSharedArrayBuffer() && v8LocalValue2->IsSharedArrayBuffer()) {
+        return static_cast<jint>(v8LocalValue1.As<v8::SharedArrayBuffer>()->CopyArrayBufferBytes(
+            sourceStart, bytesToCopy, v8LocalValue2.As<v8::SharedArrayBuffer>(), targetStart));
+    }
+#else
+    if ((v8LocalValue1->IsArrayBuffer() || v8LocalValue1->IsSharedArrayBuffer()) &&
+        (v8LocalValue2->IsArrayBuffer() || v8LocalValue2->IsSharedArrayBuffer())) {
+        return static_cast<jint>(v8LocalValue1.As<v8::ArrayBufferBase>()->CopyArrayBufferBytes(
+            sourceStart, bytesToCopy, v8LocalValue2.As<v8::ArrayBufferBase>(), targetStart));
+    }
+#endif
+    Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Expected compatible array buffers.");
+    return 0;
+}
+
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCreate__JI
 (JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jint length) {
     RUNTIME_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle);

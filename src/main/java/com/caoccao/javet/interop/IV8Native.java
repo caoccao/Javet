@@ -35,6 +35,22 @@ public interface IV8Native {
     void allowCodeGenerationFromStrings(long v8RuntimeHandle, boolean allow);
 
     /**
+     * Copy bytes between V8 array buffers.
+     *
+     * @param v8RuntimeHandle     the V8 runtime handle
+     * @param sourceV8ValueHandle the source array buffer handle
+     * @param sourceStart         the starting byte offset in the source
+     * @param bytesToCopy         the maximum number of bytes to copy
+     * @param targetV8ValueHandle the target array buffer handle
+     * @param targetStart         the starting byte offset in the target
+     * @return the number of bytes copied
+     * @since 6.0.6
+     */
+    int arrayBufferCopyBytes(
+            long v8RuntimeHandle, long sourceV8ValueHandle, int sourceStart, int bytesToCopy,
+            long targetV8ValueHandle, int targetStart);
+
+    /**
      * Create a new ArrayBuffer with the given length.
      *
      * @param v8RuntimeHandle the V8 runtime handle

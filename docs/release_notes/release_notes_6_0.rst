@@ -14,6 +14,7 @@ Release Notes 6.0.x
 * Changed ``V8ValueTypedArray.getBuffer()`` and ``V8ValueDataView.getBuffer()`` to retrieve the backing buffer directly from V8 in both V8 and Node.js modes
 * Added ``V8ValueFunction.getScriptMetadata()`` to retrieve the script ID, original resource name, line, column, and start position without copying the script source
 * Added ``getCachedDataState()`` to ``V8Script``, ``V8Module``, and ``V8ValueFunction`` to report whether cached data was omitted, accepted, or rejected
+* Added ``V8ValueArrayBuffer.copyArrayBufferBytes()`` to copy byte ranges natively between buffers of the same kind in both modes and between ``ArrayBuffer`` and ``SharedArrayBuffer`` in V8 mode
 
 6.0.5
 -----
