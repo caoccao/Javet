@@ -42,6 +42,17 @@ public final class V8ErrorTemplate {
     }
 
     /**
+     * RangeError: Invalid typed array length: ${length}.
+     *
+     * @param length the number of elements
+     * @return the message
+     * @since 6.0.6
+     */
+    public static String rangeErrorInvalidTypedArrayLength(int length) {
+        return "Invalid typed array length: " + length;
+    }
+
+    /**
      * RangeError: Start ${start} is out or range.
      *
      * @param start the start

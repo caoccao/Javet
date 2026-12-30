@@ -341,12 +341,14 @@ public interface IV8Creatable {
     V8ValueSymbol createV8ValueSymbol(String description, boolean global) throws JavetException;
 
     /**
-     * Create V8 value typed array.
+     * Create a zero-initialized typed array directly in V8 without calling
+     * the JavaScript constructor on the global object. The byte length must
+     * fit in a Java {@code int} so the buffer can be exposed as a {@link ByteBuffer}.
      *
-     * @param type   the type
-     * @param length the length
+     * @param type   the typed array type
+     * @param length the number of elements, zero or greater
      * @return the V8 value typed array
-     * @throws JavetException the javet exception
+     * @throws JavetException if the type is unsupported, the length is invalid or allocation fails
      * @since 0.8.4
      */
     @CheckReturnValue

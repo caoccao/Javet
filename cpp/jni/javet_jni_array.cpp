@@ -15,9 +15,40 @@
  *   limitations under the License.
  */
 
+#include <algorithm>
 #include <limits>
 
 #include "javet_jni.h"
+
+namespace {
+    template<typename TypedArray, size_t bytesPerElement>
+    jobject CreateTypedArray(
+        JNIEnv* jniEnv,
+        Javet::V8Runtime* v8Runtime,
+        const V8LocalContext& v8Context,
+        jint length) {
+        static_assert(TypedArray::kMaxLength == v8::TypedArray::kMaxByteLength / bytesPerElement);
+        // Both getByteLength() and the Java ByteBuffer capacity are signed ints.
+        constexpr size_t maxByteLength = std::numeric_limits<jint>::max();
+        constexpr size_t maxLength = std::min(TypedArray::kMaxLength, maxByteLength / bytesPerElement);
+        if (length < 0 || static_cast<size_t>(length) > maxLength) {
+            return nullptr;
+        }
+        auto v8Isolate = v8Runtime->v8Isolate;
+        const size_t byteLength = static_cast<size_t>(length) * bytesPerElement;
+        v8::Local<v8::ArrayBuffer> v8LocalArrayBuffer;
+        if (!v8::ArrayBuffer::MaybeNew(v8Isolate, byteLength).ToLocal(&v8LocalArrayBuffer)) {
+            return Javet::Exceptions::ThrowJavetOutOfMemoryException(
+                jniEnv, v8Isolate, "Array buffer allocation failed.");
+        }
+        auto v8LocalTypedArray = TypedArray::New(v8LocalArrayBuffer, 0, length);
+        if (v8LocalTypedArray.IsEmpty()) {
+            return Javet::Exceptions::ThrowJavetOutOfMemoryException(
+                jniEnv, v8Isolate, "Typed array allocation failed.");
+        }
+        return v8Runtime->SafeToExternalV8Value(jniEnv, v8Isolate, v8Context, v8LocalTypedArray);
+    }
+}
 
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayCreate
 (JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle) {
@@ -100,4 +131,38 @@ JNIEXPORT jbyteArray JNICALL Java_com_caoccao_javet_interop_V8Native_typedArrayC
         return nullptr;
     }
     return byteArray;
+}
+
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_typedArrayCreate
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jint v8ValueType, jint length) {
+    RUNTIME_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle);
+    using V8ValueType = Javet::Enums::V8ValueType;
+    switch (static_cast<V8ValueType>(v8ValueType)) {
+    case V8ValueType::Int8Array:
+        return CreateTypedArray<v8::Int8Array, 1>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Uint8Array:
+        return CreateTypedArray<v8::Uint8Array, 1>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Uint8ClampedArray:
+        return CreateTypedArray<v8::Uint8ClampedArray, 1>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Int16Array:
+        return CreateTypedArray<v8::Int16Array, 2>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Uint16Array:
+        return CreateTypedArray<v8::Uint16Array, 2>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Int32Array:
+        return CreateTypedArray<v8::Int32Array, 4>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Uint32Array:
+        return CreateTypedArray<v8::Uint32Array, 4>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Float16Array:
+        return CreateTypedArray<v8::Float16Array, 2>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Float32Array:
+        return CreateTypedArray<v8::Float32Array, 4>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::Float64Array:
+        return CreateTypedArray<v8::Float64Array, 8>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::BigInt64Array:
+        return CreateTypedArray<v8::BigInt64Array, 8>(jniEnv, v8Runtime, v8Context, length);
+    case V8ValueType::BigUint64Array:
+        return CreateTypedArray<v8::BigUint64Array, 8>(jniEnv, v8Runtime, v8Context, length);
+    default:
+        return Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Expected a typed array type.");
+    }
 }

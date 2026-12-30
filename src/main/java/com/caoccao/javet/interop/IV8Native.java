@@ -2380,6 +2380,17 @@ public interface IV8Native {
     byte[] typedArrayCopyContents(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     /**
+     * Create a zero-initialized typed array.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueType     the V8 typed array type
+     * @param length          the number of elements
+     * @return the typed array or null if the length is invalid
+     * @since 6.0.6
+     */
+    Object typedArrayCreate(long v8RuntimeHandle, int v8ValueType, int length);
+
+    /**
      * Unlock the V8 runtime from the current thread.
      *
      * @param v8RuntimeHandle the V8 runtime handle

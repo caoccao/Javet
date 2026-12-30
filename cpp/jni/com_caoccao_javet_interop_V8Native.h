@@ -1609,6 +1609,14 @@ JNIEXPORT jbyteArray JNICALL Java_com_caoccao_javet_interop_V8Native_typedArrayC
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    typedArrayCreate
+ * Signature: (JII)Ljava/lang/Object;
+ */
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_typedArrayCreate
+  (JNIEnv *, jobject, jlong, jint, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    unlockV8Runtime
  * Signature: (J)Z
  */

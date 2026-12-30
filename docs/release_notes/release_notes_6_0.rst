@@ -10,6 +10,7 @@ Release Notes 6.0.x
 * Upgraded Visual Studio 2026 to `v18.13.2 <https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes#18.13.2>`_
 * Fixed a regression in Node.js mode where ``V8Runtime.await()`` blocked ``V8ValueFunction.call()`` on other threads
 * Added ``copyContents()`` to ``V8ValueTypedArray`` to copy only the bytes in the typed array view into a new Java ``byte[]``
+* Changed ``V8Runtime.createV8ValueTypedArray()`` to use the native V8 API in both V8 and Node.js modes without calling global JavaScript constructors
 
 6.0.5
 -----

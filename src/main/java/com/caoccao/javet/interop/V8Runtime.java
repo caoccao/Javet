@@ -1211,17 +1211,20 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
             case Float64Array:
             case BigInt64Array:
             case BigUint64Array:
-                try (V8Value v8Value = getGlobalObject().get(type.getName())) {
-                    if (v8Value instanceof V8ValueFunction) {
-                        V8ValueFunction v8ValueFunction = (V8ValueFunction) v8Value;
-                        return v8ValueFunction.callAsConstructor(createV8ValueInteger(length));
-                    }
+                if (isClosed()) {
+                    return null;
                 }
-                break;
+                V8ValueTypedArray v8ValueTypedArray = (V8ValueTypedArray) v8Native.typedArrayCreate(
+                        handle, type.getId(), length);
+                if (v8ValueTypedArray == null) {
+                    String message = V8ErrorTemplate.rangeErrorInvalidTypedArrayLength(length);
+                    String detailedMessage = V8ValueErrorType.RangeError.getName() + ": " + message;
+                    throw new JavetExecutionException(new JavetScriptingError(message, detailedMessage, null), null);
+                }
+                return v8ValueTypedArray;
             default:
-                break;
+                throw new JavetException(JavetError.NotSupported, SimpleMap.of(PARAMETER_FEATURE, type.getName()));
         }
-        throw new JavetException(JavetError.NotSupported, SimpleMap.of(PARAMETER_FEATURE, type.getName()));
     }
 
     @Override
