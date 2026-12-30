@@ -17,21 +17,11 @@
 
 #pragma once
 
+#include "javet_v8.h"
 #include "javet_v8_runtime.h"
 
 namespace Javet {
     namespace Compiler {
-        template<typename T>
-        struct CompileResult final {
-            v8::MaybeLocal<T> compiledValue;
-            bool cacheRejected = false;
-            bool failed = false;
-        };
-
-        using FunctionCompileResult = CompileResult<v8::Function>;
-        using ModuleCompileResult = CompileResult<v8::Module>;
-        using ScriptCompileResult = CompileResult<v8::Script>;
-
         [[nodiscard]] FunctionCompileResult compileFunction(
             JNIEnv* jniEnv,
             V8Runtime* v8Runtime,
@@ -90,23 +80,5 @@ namespace Javet {
             V8Runtime* v8Runtime,
             const V8LocalContext& v8Context,
             const V8LocalScript& v8LocalScript) noexcept;
-
-        [[nodiscard]] jobject toExternal(
-            JNIEnv* jniEnv,
-            V8Runtime* v8Runtime,
-            const V8LocalContext& v8Context,
-            const FunctionCompileResult& compileResult) noexcept;
-
-        [[nodiscard]] jobject toExternal(
-            JNIEnv* jniEnv,
-            V8Runtime* v8Runtime,
-            const V8LocalContext& v8Context,
-            const ModuleCompileResult& compileResult) noexcept;
-
-        [[nodiscard]] jobject toExternal(
-            JNIEnv* jniEnv,
-            V8Runtime* v8Runtime,
-            const V8LocalContext& v8Context,
-            const ScriptCompileResult& compileResult) noexcept;
     }
 }

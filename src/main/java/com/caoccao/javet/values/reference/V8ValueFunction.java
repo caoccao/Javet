@@ -19,6 +19,7 @@ package com.caoccao.javet.values.reference;
 import com.caoccao.javet.annotations.CheckReturnValue;
 import com.caoccao.javet.enums.JSFunctionType;
 import com.caoccao.javet.enums.JSScopeType;
+import com.caoccao.javet.enums.V8CachedDataState;
 import com.caoccao.javet.enums.V8ValueType;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.interop.V8Internal;
@@ -57,6 +58,12 @@ public class V8ValueFunction extends V8ValueObject implements IV8ValueFunction {
      */
     protected static final String ERROR_V8_CONTEXT_CANNOT_BE_NULL = "V8 context cannot be null.";
     /**
+     * The cached data state ID from compilation.
+     *
+     * @since 6.0.6
+     */
+    protected int cachedDataState;
+    /**
      * The JS function type.
      *
      * @since 0.8.8
@@ -73,6 +80,7 @@ public class V8ValueFunction extends V8ValueObject implements IV8ValueFunction {
      */
     protected V8ValueFunction(V8Runtime v8Runtime, long handle) throws JavetException {
         super(v8Runtime, handle);
+        cachedDataState = V8CachedDataState.None.getId();
         jsFunctionType = null;
     }
 
@@ -133,6 +141,11 @@ public class V8ValueFunction extends V8ValueObject implements IV8ValueFunction {
     @Override
     public byte[] getCachedData() throws JavetException {
         return checkV8Runtime().getV8Internal().functionGetCachedData(this);
+    }
+
+    @Override
+    public V8CachedDataState getCachedDataState() {
+        return V8CachedDataState.parse(cachedDataState);
     }
 
     @Override

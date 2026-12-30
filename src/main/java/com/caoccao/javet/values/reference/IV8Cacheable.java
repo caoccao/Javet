@@ -16,6 +16,7 @@
 
 package com.caoccao.javet.values.reference;
 
+import com.caoccao.javet.enums.V8CachedDataState;
 import com.caoccao.javet.exceptions.JavetException;
 
 /**
@@ -32,4 +33,14 @@ public interface IV8Cacheable extends IV8ValueReference {
      * @since 2.2.0
      */
     byte[] getCachedData() throws JavetException;
+
+    /**
+     * Gets the cached data state from compilation. Calling {@link #getCachedData()} leaves this state unchanged.
+     *
+     * @return the cached data state, or {@link V8CachedDataState#None} if no cached data was supplied
+     * @since 6.0.6
+     */
+    default V8CachedDataState getCachedDataState() {
+        return V8CachedDataState.None;
+    }
 }

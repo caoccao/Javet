@@ -91,6 +91,7 @@
 #include <v8-inspector.h>
 #pragma warning(default: 4018)
 #pragma warning(default: 4244)
+#include "javet_enums.h"
 
 #ifdef _WIN32
 #pragma comment(lib, "DbgHelp.lib")
@@ -162,6 +163,23 @@ using V8MaybeLocalPromiseResolver = v8::MaybeLocal<v8::Promise::Resolver>;
 using V8MaybeLocalProxy = v8::MaybeLocal<v8::Proxy>;
 using V8MaybeLocalString = v8::MaybeLocal<v8::String>;
 using V8MaybeLocalValue = v8::MaybeLocal<v8::Value>;
+
+// Compile Results
+
+namespace Javet {
+    namespace Compiler {
+        template<typename T>
+        struct CompileResult final {
+            v8::MaybeLocal<T> compiledValue;
+            Enums::V8CachedDataState cachedDataState = Enums::V8CachedDataState::None;
+            bool failed = false;
+        };
+
+        using FunctionCompileResult = CompileResult<v8::Function>;
+        using ModuleCompileResult = CompileResult<v8::Module>;
+        using ScriptCompileResult = CompileResult<v8::Script>;
+    }
+}
 
 // Global
 

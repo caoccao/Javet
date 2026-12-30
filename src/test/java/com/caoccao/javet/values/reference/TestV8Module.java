@@ -17,6 +17,7 @@
 package com.caoccao.javet.values.reference;
 
 import com.caoccao.javet.BaseTestJavetRuntime;
+import com.caoccao.javet.enums.V8CachedDataState;
 import com.caoccao.javet.exceptions.JavetCompilationException;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.exceptions.JavetExecutionException;
@@ -268,6 +269,7 @@ public class TestV8Module extends BaseTestJavetRuntime {
         byte[] cachedData;
         IV8Executor iV8Executor = v8Runtime.getExecutor(codeString).setResourceName("./test.js");
         try (V8Module v8Module = iV8Executor.compileV8Module()) {
+            assertEquals(V8CachedDataState.None, v8Module.getCachedDataState());
             byte[] uninitializedCachedData = v8Module.getCachedData();
             assertTrue(uninitializedCachedData != null && uninitializedCachedData.length > 0);
             try (V8ValuePromise v8ValuePromise = v8Module.execute()) {
@@ -283,6 +285,7 @@ public class TestV8Module extends BaseTestJavetRuntime {
         // Cached is only accepted if the source code matches.
         iV8Executor = v8Runtime.getExecutor(codeString, cachedData).setResourceName("./test.js");
         try (V8Module v8Module = iV8Executor.compileV8Module()) {
+            assertEquals(V8CachedDataState.Accepted, v8Module.getCachedDataState());
             byte[] uninitializedCachedData = v8Module.getCachedData();
             assertTrue(uninitializedCachedData != null && uninitializedCachedData.length > 0);
             try (V8ValuePromise v8ValuePromise = v8Module.execute()) {
@@ -296,6 +299,25 @@ public class TestV8Module extends BaseTestJavetRuntime {
         v8Runtime.getExecutor("Object.a = undefined").executeVoid();
         iV8Executor.executeVoid();
         assertEquals(1, v8Runtime.getExecutor("Object.a").executeInteger());
+    }
+
+    @Test
+    public void testCachedDataRejected() throws JavetException {
+        byte[] cachedData;
+        String moduleName = "./cached.js";
+        try (V8Module v8Module = v8Runtime.getExecutor("export default 1;")
+                .setResourceName(moduleName).compileV8Module()) {
+            cachedData = v8Module.getCachedData();
+        }
+        IV8Executor iV8Executor = v8Runtime.getExecutor("export default 42;", cachedData).setResourceName(moduleName);
+        try (V8Module v8Module = iV8Executor.compileV8Module();
+             V8ValuePromise v8ValuePromise = v8Module.execute()) {
+            assertEquals(V8CachedDataState.Rejected, v8Module.getCachedDataState());
+            assertTrue(v8ValuePromise.isFulfilled());
+            try (V8Value v8Value = v8Module.getNamespace()) {
+                assertEquals(42, ((V8ValueObject) v8Value).getInteger("default"));
+            }
+        }
     }
 
     @Test

@@ -122,11 +122,7 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_functionCompil
         mArguments,
         mContextExtensions,
         contextExtensionTypes);
-    return Javet::Compiler::toExternal(
-        jniEnv,
-        v8Runtime,
-        v8Context,
-        compileResult);
+    return Javet::Converter::ToExternalV8ValueFunction(jniEnv, v8Runtime, v8Context, compileResult);
 }
 
 JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_functionCopyScopeInfoFrom

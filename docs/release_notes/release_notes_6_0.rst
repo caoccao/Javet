@@ -13,6 +13,7 @@ Release Notes 6.0.x
 * Changed ``V8Runtime.createV8ValueTypedArray()`` to use the native V8 API in both V8 and Node.js modes without calling global JavaScript constructors
 * Changed ``V8ValueTypedArray.getBuffer()`` and ``V8ValueDataView.getBuffer()`` to retrieve the backing buffer directly from V8 in both V8 and Node.js modes
 * Added ``V8ValueFunction.getScriptMetadata()`` to retrieve the script ID, original resource name, line, column, and start position without copying the script source
+* Added ``getCachedDataState()`` to ``V8Script``, ``V8Module``, and ``V8ValueFunction`` to report whether cached data was omitted, accepted, or rejected
 
 6.0.5
 -----

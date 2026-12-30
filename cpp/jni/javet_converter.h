@@ -173,10 +173,15 @@ namespace Javet {
             const V8Runtime* v8Runtime,
             const V8LocalModule& v8Module) noexcept;
 
-        jobject ToExternalV8Script(
+        [[nodiscard]] jobject ToExternalV8Module(
             JNIEnv* jniEnv,
             const V8Runtime* v8Runtime,
-            const V8LocalScript& v8Script) noexcept;
+            const Compiler::ModuleCompileResult& compileResult) noexcept;
+
+        [[nodiscard]] jobject ToExternalV8Script(
+            JNIEnv* jniEnv,
+            const V8Runtime* v8Runtime,
+            const Compiler::ScriptCompileResult& compileResult) noexcept;
 
         jobject ToExternalV8Value(
             JNIEnv* jniEnv,
@@ -211,6 +216,12 @@ namespace Javet {
             jobjectArray v8Values,
             const int startIndex,
             const int endIndex) noexcept;
+
+        [[nodiscard]] jobject ToExternalV8ValueFunction(
+            JNIEnv* jniEnv,
+            V8Runtime* v8Runtime,
+            const V8LocalContext& v8Context,
+            const Compiler::FunctionCompileResult& compileResult) noexcept;
 
         jobject ToExternalV8ValueGlobalObject(
             JNIEnv* jniEnv,

@@ -17,6 +17,7 @@
 package com.caoccao.javet.values.reference;
 
 import com.caoccao.javet.BaseTestJavetRuntime;
+import com.caoccao.javet.enums.V8CachedDataState;
 import com.caoccao.javet.exceptions.JavetCompilationException;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.interop.executors.IV8Executor;
@@ -33,6 +34,7 @@ public class TestV8Script extends BaseTestJavetRuntime {
         IV8Executor iV8Executor = v8Runtime.getExecutor(codeString).setResourceName(resourceName);
         try (V8Script v8Script = iV8Executor.compileV8Script()) {
             assertNotNull(v8Script);
+            assertEquals(V8CachedDataState.None, v8Script.getCachedDataState());
             assertEquals(resourceName, v8Script.getResourceName());
             byte[] initializedCachedData = v8Script.getCachedData();
             assertTrue(initializedCachedData != null && initializedCachedData.length > 0);
@@ -43,12 +45,26 @@ public class TestV8Script extends BaseTestJavetRuntime {
         iV8Executor = v8Runtime.getExecutor(codeString, cachedData).setResourceName(resourceName);
         try (V8Script v8Script = iV8Executor.compileV8Script()) {
             assertNotNull(v8Script);
+            assertEquals(V8CachedDataState.Accepted, v8Script.getCachedDataState());
             assertEquals(resourceName, v8Script.getResourceName());
             byte[] uninitializedCachedData = v8Script.getCachedData();
             assertTrue(uninitializedCachedData != null && uninitializedCachedData.length > 0);
             assertEquals(2, v8Script.executeInteger());
         }
         assertEquals(2, iV8Executor.executeInteger());
+    }
+
+    @Test
+    public void testCachedDataRejected() throws JavetException {
+        byte[] cachedData;
+        try (V8Script v8Script = v8Runtime.getExecutor("1").compileV8Script()) {
+            cachedData = v8Script.getCachedData();
+        }
+        // Use different source lengths so both V8 versions detect the mismatch.
+        try (V8Script v8Script = v8Runtime.getExecutor("40 + 2", cachedData).compileV8Script()) {
+            assertEquals(V8CachedDataState.Rejected, v8Script.getCachedDataState());
+            assertEquals(42, v8Script.executeInteger());
+        }
     }
 
     @Test

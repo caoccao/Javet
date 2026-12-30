@@ -18,6 +18,7 @@ package com.caoccao.javet.values.reference;
 
 import com.caoccao.javet.BaseTestJavetRuntime;
 import com.caoccao.javet.annotations.V8Function;
+import com.caoccao.javet.enums.V8CachedDataState;
 import com.caoccao.javet.enums.V8ScopeType;
 import com.caoccao.javet.enums.V8ValueSymbolType;
 import com.caoccao.javet.exceptions.JavetConverterException;
@@ -254,6 +255,7 @@ public class TestV8ValueFunction extends BaseTestJavetRuntime {
         IV8Executor iV8Executor = v8Runtime.getExecutor(codeString).setResourceName("./test.js");
         try (V8ValueFunction v8ValueFunction = iV8Executor.compileV8ValueFunction(arguments)) {
             assertNotNull(v8ValueFunction);
+            assertEquals(V8CachedDataState.None, v8ValueFunction.getCachedDataState());
             byte[] initializedCachedData = v8ValueFunction.getCachedData();
             assertTrue(initializedCachedData != null && initializedCachedData.length > 0);
             assertEquals(2, v8ValueFunction.callInteger(null, 1, 1));
@@ -263,6 +265,7 @@ public class TestV8ValueFunction extends BaseTestJavetRuntime {
         iV8Executor = v8Runtime.getExecutor(codeString, cachedData).setResourceName("./test.js");
         try (V8ValueFunction v8ValueFunction = iV8Executor.compileV8ValueFunction(arguments)) {
             assertNotNull(v8ValueFunction);
+            assertEquals(V8CachedDataState.Accepted, v8ValueFunction.getCachedDataState());
             byte[] uninitializedCachedData = v8ValueFunction.getCachedData();
             assertTrue(uninitializedCachedData != null && uninitializedCachedData.length > 0);
             assertEquals(2, v8ValueFunction.callInteger(null, 1, 1));
@@ -278,6 +281,19 @@ public class TestV8ValueFunction extends BaseTestJavetRuntime {
                 fail(MessageFormat.format("[{0}] failed with error {1}", code, e.getMessage()));
             }
         });
+    }
+
+    @Test
+    public void testCachedDataRejected() throws JavetException {
+        byte[] cachedData;
+        try (V8ValueFunction v8ValueFunction = v8Runtime.getExecutor("return 1;").compileV8ValueFunction()) {
+            cachedData = v8ValueFunction.getCachedData();
+        }
+        IV8Executor iV8Executor = v8Runtime.getExecutor("return 42;", cachedData);
+        try (V8ValueFunction v8ValueFunction = iV8Executor.compileV8ValueFunction()) {
+            assertEquals(V8CachedDataState.Rejected, v8ValueFunction.getCachedDataState());
+            assertEquals(42, v8ValueFunction.callInteger(null));
+        }
     }
 
     @Test

@@ -45,6 +45,12 @@ namespace Javet {
             };
         };
 
+        enum class V8CachedDataState : jint {
+            None = 0,
+            Accepted = 1,
+            Rejected = 2,
+        };
+
         namespace V8ContextType {
             enum V8ContextType {
                 Await = 0,

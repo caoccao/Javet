@@ -26,6 +26,8 @@
 namespace Javet {
     namespace Compiler {
         namespace {
+            using V8CachedDataState = Javet::Enums::V8CachedDataState;
+
             class CompileRequest final {
             public:
                 CompileRequest(
@@ -63,6 +65,15 @@ namespace Javet {
                 CompileRequest(CompileRequest&&) = delete;
                 CompileRequest& operator=(CompileRequest&&) = delete;
 
+                [[nodiscard]] V8CachedDataState getCachedDataState() const noexcept {
+                    if (!hasCachedData) {
+                        return V8CachedDataState::None;
+                    }
+                    return compilerSource->GetCachedData()->rejected
+                        ? V8CachedDataState::Rejected
+                        : V8CachedDataState::Accepted;
+                }
+
                 [[nodiscard]] v8::ScriptCompiler::CompileOptions getCompileOptions() const noexcept {
                     return hasCachedData
                         ? v8::ScriptCompiler::kConsumeCodeCache
@@ -75,10 +86,6 @@ namespace Javet {
 
                 [[nodiscard]] V8TryCatch& getTryCatch() noexcept {
                     return v8TryCatch;
-                }
-
-                [[nodiscard]] bool isCacheRejected() const noexcept {
-                    return hasCachedData && compilerSource->GetCachedData()->rejected;
                 }
 
                 [[nodiscard]] bool prepareCompilerSource(jbyteArray cachedData) noexcept {
@@ -99,10 +106,6 @@ namespace Javet {
                         compilerSource.emplace(v8LocalSource, scriptOrigin);
                     }
                     return true;
-                }
-
-                [[nodiscard]] bool usesCachedData() const noexcept {
-                    return hasCachedData;
                 }
 
                 JNIEnv* const jniEnv;
@@ -131,10 +134,10 @@ namespace Javet {
                 compileResult.compiledValue = std::forward<Compile>(compile)(
                     compileRequest.getCompilerSource(),
                     compileRequest.getCompileOptions());
-                if (compileRequest.usesCachedData()) {
-                    compileResult.cacheRejected = compileRequest.isCacheRejected();
+                compileResult.cachedDataState = compileRequest.getCachedDataState();
+                if (compileResult.cachedDataState != V8CachedDataState::None) {
                     LOG_DEBUG(cacheType << " cache is "
-                        << (compileResult.cacheRejected ? "rejected" : "accepted") << ".");
+                        << (compileResult.cachedDataState == V8CachedDataState::Rejected ? "rejected" : "accepted") << ".");
                 }
                 if (compileRequest.getTryCatch().HasCaught()) {
                     Javet::Exceptions::ThrowJavetCompilationException(
@@ -303,16 +306,6 @@ namespace Javet {
                 "Script",
                 [&](V8ScriptCompilerSource* compilerSource,
                     v8::ScriptCompiler::CompileOptions compileOptions) {
-                    if (compileOptions == v8::ScriptCompiler::kConsumeCodeCache) {
-                        auto v8InternalIsolate = reinterpret_cast<V8InternalIsolate*>(
-                            v8Runtime->v8Isolate);
-                        V8InternalDisallowCompilation v8InternalDisallowCompilation(
-                            v8InternalIsolate);
-                        return v8::ScriptCompiler::Compile(
-                            v8Context,
-                            compilerSource,
-                            compileOptions);
-                    }
                     return v8::ScriptCompiler::Compile(
                         v8Context,
                         compilerSource,
@@ -362,52 +355,6 @@ namespace Javet {
                     return v8::ScriptCompiler::CreateCodeCache(
                         v8LocalScript->GetUnboundScript());
                 });
-        }
-
-        jobject toExternal(
-            JNIEnv* jniEnv,
-            V8Runtime* v8Runtime,
-            const V8LocalContext& v8Context,
-            const FunctionCompileResult& compileResult) noexcept {
-            auto compiledValue = compileResult.compiledValue;
-            if (!compileResult.failed && !compiledValue.IsEmpty()) {
-                return v8Runtime->SafeToExternalV8Value(
-                    jniEnv,
-                    v8Runtime->v8Isolate,
-                    v8Context,
-                    compiledValue.ToLocalChecked());
-            }
-            return nullptr;
-        }
-
-        jobject toExternal(
-            JNIEnv* jniEnv,
-            V8Runtime* v8Runtime,
-            const V8LocalContext&,
-            const ModuleCompileResult& compileResult) noexcept {
-            auto compiledValue = compileResult.compiledValue;
-            if (!compileResult.failed && !compiledValue.IsEmpty()) {
-                return Javet::Converter::ToExternalV8Module(
-                    jniEnv,
-                    v8Runtime,
-                    compiledValue.ToLocalChecked());
-            }
-            return nullptr;
-        }
-
-        jobject toExternal(
-            JNIEnv* jniEnv,
-            V8Runtime* v8Runtime,
-            const V8LocalContext&,
-            const ScriptCompileResult& compileResult) noexcept {
-            auto compiledValue = compileResult.compiledValue;
-            if (!compileResult.failed && !compiledValue.IsEmpty()) {
-                return Javet::Converter::ToExternalV8Script(
-                    jniEnv,
-                    v8Runtime,
-                    compiledValue.ToLocalChecked());
-            }
-            return nullptr;
         }
     }
 }
