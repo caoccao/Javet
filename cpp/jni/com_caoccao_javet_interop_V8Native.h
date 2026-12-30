@@ -889,6 +889,14 @@ JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetIdentity
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    moduleGetModuleRequests
+ * Signature: (JJI)[Ljava/lang/Object;
+ */
+JNIEXPORT jobjectArray JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetModuleRequests
+  (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    moduleGetNamespace
  * Signature: (JJI)Ljava/lang/Object;
  */
@@ -925,6 +933,14 @@ JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetStatus
  * Signature: (JJI)Z
  */
 JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_moduleInstantiate
+  (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    moduleIsGraphAsync
+ * Signature: (JJI)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_moduleIsGraphAsync
   (JNIEnv *, jobject, jlong, jlong, jint);
 
 /*

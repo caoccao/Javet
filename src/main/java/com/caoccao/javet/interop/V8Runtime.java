@@ -2829,6 +2829,18 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     }
 
     /**
+     * Gets the static requests of a V8 module.
+     *
+     * @param iV8Module the V8 module
+     * @return the module requests
+     * @since 6.0.6
+     */
+    IV8Module.ModuleRequest[] moduleGetModuleRequests(IV8Module iV8Module) {
+        return (IV8Module.ModuleRequest[]) v8Native.moduleGetModuleRequests(
+                handle, iV8Module.getHandle(), iV8Module.getType().getId());
+    }
+
+    /**
      * Gets the namespace from a module.
      *
      * @param iV8Module the V8 module
@@ -2894,6 +2906,17 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     @SuppressWarnings("RedundantThrows")
     boolean moduleInstantiate(IV8Module iV8Module) throws JavetException {
         return v8Native.moduleInstantiate(handle, iV8Module.getHandle(), iV8Module.getType().getId());
+    }
+
+    /**
+     * Checks whether the instantiated module graph contains top-level await.
+     *
+     * @param iV8Module the V8 module
+     * @return true if the module graph is asynchronous
+     * @since 6.0.6
+     */
+    boolean moduleIsGraphAsync(IV8Module iV8Module) {
+        return v8Native.moduleIsGraphAsync(handle, iV8Module.getHandle(), iV8Module.getType().getId());
     }
 
     /**

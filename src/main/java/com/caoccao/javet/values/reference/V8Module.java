@@ -100,6 +100,11 @@ public class V8Module extends V8ValueReference implements IV8Module {
     }
 
     @Override
+    public ModuleRequest[] getModuleRequests() throws JavetException {
+        return checkV8Runtime().getV8Internal().moduleGetModuleRequests(this);
+    }
+
+    @Override
     @CheckReturnValue
     public V8Value getNamespace() throws JavetException {
         return checkV8Runtime().getV8Internal().moduleGetNamespace(this);
@@ -131,6 +136,11 @@ public class V8Module extends V8ValueReference implements IV8Module {
     @Override
     public boolean instantiate() throws JavetException {
         return checkV8Runtime().getV8Internal().moduleInstantiate(this);
+    }
+
+    @Override
+    public boolean isGraphAsync() throws JavetException {
+        return checkV8Runtime().getV8Internal().moduleIsGraphAsync(this);
     }
 
     @Override

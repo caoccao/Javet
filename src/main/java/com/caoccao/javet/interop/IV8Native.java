@@ -1307,6 +1307,17 @@ public interface IV8Native {
     int moduleGetIdentityHash(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     /**
+     * Get the static requests of a Module.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the V8 value handle
+     * @param v8ValueType     the V8 value type
+     * @return the module requests
+     * @since 6.0.6
+     */
+    Object[] moduleGetModuleRequests(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    /**
      * Get the namespace object of a Module.
      *
      * @param v8RuntimeHandle the V8 runtime handle
@@ -1360,6 +1371,17 @@ public interface IV8Native {
      * @since 0.8.0
      */
     boolean moduleInstantiate(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    /**
+     * Check if an instantiated module graph contains top-level await.
+     *
+     * @param v8RuntimeHandle the V8 runtime handle
+     * @param v8ValueHandle   the V8 value handle
+     * @param v8ValueType     the V8 value type
+     * @return true if the module graph is asynchronous
+     * @since 6.0.6
+     */
+    boolean moduleIsGraphAsync(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     /**
      * Check if a Module is a source text module.

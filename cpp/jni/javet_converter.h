@@ -178,6 +178,11 @@ namespace Javet {
             const V8Runtime* v8Runtime,
             const Compiler::ModuleCompileResult& compileResult) noexcept;
 
+        [[nodiscard]] jobjectArray ToExternalV8ModuleRequests(
+            JNIEnv* jniEnv,
+            V8Isolate* v8Isolate,
+            const V8LocalFixedArray& v8ModuleRequests) noexcept;
+
         [[nodiscard]] jobject ToExternalV8Script(
             JNIEnv* jniEnv,
             const V8Runtime* v8Runtime,

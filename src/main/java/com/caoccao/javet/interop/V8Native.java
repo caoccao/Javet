@@ -417,6 +417,9 @@ class V8Native implements IV8Native {
     public native int moduleGetIdentityHash(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
+    public native Object[] moduleGetModuleRequests(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    @Override
     public native Object moduleGetNamespace(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
@@ -430,6 +433,9 @@ class V8Native implements IV8Native {
 
     @Override
     public native boolean moduleInstantiate(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    @Override
+    public native boolean moduleIsGraphAsync(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
     public native boolean moduleIsSourceTextModule(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);

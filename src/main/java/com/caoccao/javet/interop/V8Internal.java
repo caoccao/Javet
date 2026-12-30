@@ -974,6 +974,17 @@ public final class V8Internal {
     }
 
     /**
+     * Gets the static requests of a V8 module.
+     *
+     * @param iV8Module the V8 module
+     * @return the module requests
+     * @since 6.0.6
+     */
+    public IV8Module.ModuleRequest[] moduleGetModuleRequests(IV8Module iV8Module) {
+        return v8Runtime.moduleGetModuleRequests(iV8Module);
+    }
+
+    /**
      * Gets the namespace of a V8 module.
      *
      * @param iV8Module the V8 module
@@ -1032,6 +1043,17 @@ public final class V8Internal {
      */
     public boolean moduleInstantiate(IV8Module iV8Module) throws JavetException {
         return v8Runtime.moduleInstantiate(iV8Module);
+    }
+
+    /**
+     * Checks whether the instantiated module graph contains top-level await.
+     *
+     * @param iV8Module the V8 module
+     * @return true if the module graph is asynchronous
+     * @since 6.0.6
+     */
+    public boolean moduleIsGraphAsync(IV8Module iV8Module) {
+        return v8Runtime.moduleIsGraphAsync(iV8Module);
     }
 
     /**

@@ -18,6 +18,7 @@ package com.caoccao.javet.values.reference;
 
 import com.caoccao.javet.BaseTestJavetRuntime;
 import com.caoccao.javet.enums.V8CachedDataState;
+import com.caoccao.javet.enums.V8ModuleImportPhase;
 import com.caoccao.javet.exceptions.JavetCompilationException;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.exceptions.JavetExecutionException;
@@ -350,6 +351,53 @@ public class TestV8Module extends BaseTestJavetRuntime {
     }
 
     @Test
+    public void testGetModuleRequests() throws JavetException {
+        String codeString = "import './\uD83C\uDF0D.js';\n" +
+                "export { value } from './a.js';\n" +
+                "import './\uD83C\uDF0D.js';\n" +
+                "const load = () => import('./dynamic.js');";
+        v8Runtime.setV8ModuleResolver((runtime, resourceName, referrer) -> fail("Unexpected resolution of " + resourceName));
+        IV8Module.ModuleRequest[] requests;
+        try (V8Module v8Module = v8Runtime.getExecutor(codeString).setResourceName("./main.js").compileV8Module()) {
+            requests = v8Module.getModuleRequests();
+            assertEquals(V8Module.Uninstantiated, v8Module.getStatus());
+            assertEquals(1, v8Runtime.getV8ModuleCount());
+        }
+        assertEquals(2, requests.length);
+        assertEquals("./\uD83C\uDF0D.js", requests[0].getSpecifier());
+        assertEquals(codeString.indexOf("'./\uD83C\uDF0D.js'"), requests[0].getSourceOffset());
+        assertEquals(V8ModuleImportPhase.Evaluation, requests[0].getPhase());
+        assertEquals(0, requests[0].getImportAttributes().length);
+        assertEquals("./a.js", requests[1].getSpecifier());
+        assertEquals(codeString.indexOf("'./a.js'"), requests[1].getSourceOffset());
+        assertEquals(V8ModuleImportPhase.Evaluation, requests[1].getPhase());
+    }
+
+    @Test
+    public void testGetModuleRequestsWithImportAttributes() throws JavetException {
+        String codeString = "import data from './data' with { mode: 'raw', type: 'json' };\n" +
+                "import './data';";
+        try (V8Module v8Module = v8Runtime.getExecutor(codeString).setResourceName("./main.js").compileV8Module()) {
+            IV8Module.ModuleRequest[] requests = v8Module.getModuleRequests();
+            assertEquals(2, requests.length);
+            assertEquals("./data", requests[0].getSpecifier());
+            assertEquals("./data", requests[1].getSpecifier());
+            assertEquals(codeString.lastIndexOf("'./data'"), requests[1].getSourceOffset());
+            assertEquals(0, requests[1].getImportAttributes().length);
+            IV8Module.ImportAttribute[] attributes = requests[0].getImportAttributes();
+            assertEquals(2, attributes.length);
+            assertEquals("mode", attributes[0].getKey());
+            assertEquals("raw", attributes[0].getValue());
+            assertEquals(codeString.indexOf("mode:"), attributes[0].getSourceOffset());
+            assertEquals("type", attributes[1].getKey());
+            assertEquals("json", attributes[1].getValue());
+            assertEquals(codeString.indexOf("type:"), attributes[1].getSourceOffset());
+            attributes[0] = null;
+            assertEquals("mode", requests[0].getImportAttributes()[0].getKey());
+        }
+    }
+
+    @Test
     public void testImportInvalidModuleInModule() throws JavetException {
         String codeString1 = "export function test1() {\n" +
                 "  return { x: 1, y: 2, z: 3 };\n" +
@@ -404,6 +452,8 @@ public class TestV8Module extends BaseTestJavetRuntime {
                     assertTrue(5 <= v8Module3.getScriptId() && v8Module3.getScriptId() <= 6);
                 }
                 assertThrows(JavetExecutionException.class, v8Module3::instantiate, "Module is invalid");
+                assertFalse(v8Module3.isGraphAsync());
+                assertEquals("./module9.js", v8Module3.getModuleRequests()[0].getSpecifier());
                 assertNull(v8Module3.getException());
             }
         }
@@ -534,6 +584,45 @@ public class TestV8Module extends BaseTestJavetRuntime {
                     ((JavetCompilationException) e.getCause()).getScriptingError().toString());
         }
         assertTrue(resolver.isCalled());
+    }
+
+    @Test
+    public void testIsGraphAsync() throws JavetException {
+        try (V8Module leaf = v8Runtime.getExecutor("export const value = await Promise.resolve(42);")
+                .setResourceName("./leaf.js").compileV8Module();
+             V8Module middle = v8Runtime.getExecutor("export { value } from './leaf.js';")
+                     .setResourceName("./middle.js").compileV8Module();
+             V8Module root = v8Runtime.getExecutor("import './middle.js';")
+                     .setResourceName("./root.js").compileV8Module()) {
+            assertFalse(leaf.isGraphAsync());
+            assertFalse(root.isGraphAsync());
+            assertTrue(root.instantiate());
+            assertTrue(leaf.isGraphAsync());
+            assertTrue(middle.isGraphAsync());
+            assertTrue(root.isGraphAsync());
+            assertEquals(0, leaf.getModuleRequests().length);
+            IV8Module.ModuleRequest[] requests = root.getModuleRequests();
+            assertEquals(1, requests.length);
+            assertEquals("./middle.js", requests[0].getSpecifier());
+            assertEquals(V8Module.Instantiated, root.getStatus());
+        }
+    }
+
+    @Test
+    public void testIsGraphAsyncWithSynchronousCycle() throws JavetException {
+        try (V8Module first = v8Runtime.getExecutor("import './second.js';")
+                .setResourceName("./first.js").compileV8Module();
+             V8Module second = v8Runtime.getExecutor("import './first.js';")
+                     .setResourceName("./second.js").compileV8Module()) {
+            assertTrue(first.instantiate());
+            assertFalse(first.isGraphAsync());
+            assertFalse(second.isGraphAsync());
+            try (V8ValuePromise promise = first.evaluate()) {
+                assertTrue(promise.isFulfilled());
+            }
+            assertFalse(first.isGraphAsync());
+            assertEquals("./second.js", first.getModuleRequests()[0].getSpecifier());
+        }
     }
 
     @Test
@@ -669,6 +758,17 @@ public class TestV8Module extends BaseTestJavetRuntime {
                 "TypeError: Cannot assign to property 'z' of [object Module]",
                 v8Runtime.getGlobalObject().getString("reason"));
         assertEquals(1, v8Runtime.getV8ModuleCount());
+    }
+
+    @Test
+    public void testSyntheticModuleDependencies() throws JavetException {
+        try (V8ValueObject exports = v8Runtime.createV8ValueObject();
+             V8Module v8Module = v8Runtime.createV8Module("./synthetic.js", exports)) {
+            assertEquals(0, v8Module.getModuleRequests().length);
+            assertFalse(v8Module.isGraphAsync());
+            assertTrue(v8Module.instantiate());
+            assertFalse(v8Module.isGraphAsync());
+        }
     }
 
     @Test
