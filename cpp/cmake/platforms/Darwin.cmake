@@ -46,18 +46,10 @@ if(DEFINED V8_DIR)
         target_link_libraries(Javet PUBLIC -force_load ${importLibrary})
         target_link_libraries(JavetStatic PUBLIC -force_load ${importLibrary})
     endforeach(importLibrary)
-    # V8 builds libc++ as a static_library on non-Windows platforms, but the
-    # GN toolchain on macOS produces "thin" GNU archives (containing only
-    # references to the .o files, not the objects themselves). Apple's ld
-    # doesn't understand thin archives, so we can't link libc++.a / libc++abi.a
-    # directly the way Linux.cmake does with lld. Instead, glob the individual
-    # .o files - they live next to the thin archive and are what the archive
-    # references anyway. Same pattern as the Windows build (which globs because
-    # V8 builds libc++ as a source_set there).
+    # Apple's ld can't read GN's thin libc++.a archive, so link its objects
+    # directly. V8 16 uses the system libc++abi on Apple platforms.
     file(GLOB JAVET_V8_LIBCXX_OBJS
         "${V8_RELEASE_DIR}/obj/buildtools/third_party/libc++/libc++/*.o")
-    file(GLOB JAVET_V8_LIBCXXABI_OBJS
-        "${V8_RELEASE_DIR}/obj/buildtools/third_party/libc++abi/libc++abi/*.o")
     if(NOT JAVET_V8_LIBCXX_OBJS)
         message(FATAL_ERROR
             "libc++ object files not found under "
@@ -66,11 +58,11 @@ if(DEFINED V8_DIR)
     endif()
     target_link_libraries(Javet PUBLIC
         -nostdlib++
-        ${JAVET_V8_LIBCXX_OBJS} ${JAVET_V8_LIBCXXABI_OBJS}
+        ${JAVET_V8_LIBCXX_OBJS} -lc++abi
         "-framework Foundation" "-framework Security" -lobjc)
     target_link_libraries(JavetStatic PUBLIC
         -nostdlib++
-        ${JAVET_V8_LIBCXX_OBJS} ${JAVET_V8_LIBCXXABI_OBJS}
+        ${JAVET_V8_LIBCXX_OBJS} -lc++abi
         "-framework Foundation" "-framework Security" -lobjc)
 endif()
 if(DEFINED NODE_DIR)

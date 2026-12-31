@@ -510,6 +510,9 @@ async function buildMacOS(config: BuildConfig): Promise<boolean> {
       /^\/System\/Library\/Frameworks\/Security\.framework\/Versions\/\w+\/Security$/,
       /^\/usr\/lib\/libSystem\.\w+\.dylib$/,
     ];
+    if (config.v8Dir) {
+      permittedDeps.push(/^\/usr\/lib\/libc\+\+abi\.dylib$/);
+    }
     const unexpectedDeps: string[] = [];
     for (const line of depLines) {
       const trimmed = line.trim();
