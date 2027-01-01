@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -36,11 +36,7 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_moduleCompile
             mIsWASM,
             mIsModule);
         if (mResultRequired) {
-            return Javet::Compiler::toExternal(
-                jniEnv,
-                v8Runtime,
-                v8Context,
-                compileResult);
+            return Javet::Converter::ToExternalV8Module(jniEnv, v8Runtime, compileResult);
         }
     }
     return nullptr;
@@ -194,6 +190,12 @@ JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetIdentity
     return v8LocalModule->GetIdentityHash();
 }
 
+JNIEXPORT jobjectArray JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetModuleRequests
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle, jint v8ValueType) {
+    RUNTIME_AND_MODULE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    return Javet::Converter::ToExternalV8ModuleRequests(jniEnv, v8Isolate, v8LocalModule->GetModuleRequests());
+}
+
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetNamespace
 (JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle, jint v8ValueType) {
     RUNTIME_AND_MODULE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
@@ -270,6 +272,12 @@ JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_moduleInstant
         return v8MaybeBool.FromMaybe(false);
     }
     return false;
+}
+
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_moduleIsGraphAsync
+(JNIEnv* jniEnv, jobject caller, jlong v8RuntimeHandle, jlong v8ValueHandle, jint v8ValueType) {
+    RUNTIME_AND_MODULE_HANDLES_TO_OBJECTS_WITH_SCOPE(v8RuntimeHandle, v8ValueHandle);
+    return v8LocalModule->GetStatus() >= v8::Module::Status::kInstantiated && v8LocalModule->IsGraphAsync();
 }
 
 JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_moduleIsSourceTextModule

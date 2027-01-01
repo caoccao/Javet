@@ -303,6 +303,31 @@ Here is an example. Assuming ``test.js`` depends on ``module.js``, the code look
 
 It is V8 that performs the dependency analysis. Javet just relays the callback to application and actively caches the compiled modules so that the module resolver is only called one time per module.
 
+Inspect Module Dependencies
+===========================
+
+In both V8 and Node.js modes, ``V8Module.getModuleRequests()`` lists direct static imports and re-exports as soon as the module is compiled. It does not invoke the resolver or execute JavaScript. V8 combines equivalent requests and excludes dynamic ``import()`` calls. Synthetic modules return an empty array.
+
+.. code-block:: java
+
+    try (V8Module dependency = v8Runtime.getExecutor("export const value = await Promise.resolve(42);")
+            .setResourceName("./data.js").compileV8Module();
+         V8Module main = v8Runtime.getExecutor("import { value } from './data.js';")
+                 .setResourceName("./main.js").compileV8Module()) {
+        for (IV8Module.ModuleRequest request : main.getModuleRequests()) {
+            System.out.println(request.getSpecifier()); // ./data.js
+            System.out.println(request.getPhase()); // Evaluation
+            System.out.println(request.getSourceOffset()); // 22
+        }
+        if (main.instantiate()) {
+            System.out.println(main.isGraphAsync()); // true
+        }
+    }
+
+Each request is a Java snapshot that remains usable after the module closes. ``request.getImportAttributes()`` returns the keys, values, and source offsets of the import attributes. Offsets count UTF-16 code units from the start of the source, so they can be used as Java string indices. The request offset points to the opening quote of the specifier.
+
+After instantiation, ``isGraphAsync()`` checks for top-level ``await`` in the module and its transitive dependencies. It returns ``false`` before instantiation. The example detects the asynchronous dependency without evaluating either module.
+
 Synthetic Module
 ================
 

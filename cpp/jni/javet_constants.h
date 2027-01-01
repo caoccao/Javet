@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +17,12 @@
 
 #pragma once
 
+#ifdef ENABLE_NODE
 constexpr auto EMBEDDER_DATA_INDEX_V8_RUNTIME = 5;
+#else
+// Standalone V8 has five fixed slots by default. The inspector uses slot 1.
+constexpr auto EMBEDDER_DATA_INDEX_V8_RUNTIME = 2;
+#endif
 
 constexpr auto INDEX_SCOPE_TYPE = 0;
 constexpr auto INDEX_SCOPE_OBJECT = 1;

@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026. caoccao.com Sam Cao
+# Copyright (c) 2021-2027. caoccao.com Sam Cao
 # All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,13 +13,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Usage: docker build -t sjtucaocao/javet-android:6.0.5 -f docker/android/base.Dockerfile .
+# Usage: docker build -t sjtucaocao/javet-android:6.0.6 -f docker/android/base.Dockerfile .
 
 # Base image for building Javet for Android in the V8 mode
 # Based on .github/workflows/android_v8_build.yml
 
 ARG ANDROID_NDK_VERSION=r30
-ARG JAVET_V8_VERSION=15.9.128.65
+ARG JAVET_V8_VERSION=16.0.141.32
 ARG TEMPORAL_VERSION=0.2.3
 
 # V8 and Javet cross compile Android on x86_64 Linux only.

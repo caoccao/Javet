@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026. caoccao.com Sam Cao
+# Copyright (c) 2021-2027. caoccao.com Sam Cao
 # All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,15 +13,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Usage: docker build -t sjtucaocao/javet-linux-x86_64:6.0.5 -f docker/linux-x86_64/build.Dockerfile .
+# Usage: docker build -t sjtucaocao/javet-linux-x86_64:6.0.6 -f docker/linux-x86_64/build.Dockerfile .
 
 # Multi-stage Dockerfile for building Javet on Linux x86_64
 # Based on .github/workflows/linux_x86_64_build.yml
 
 # Build arguments
-ARG JAVET_NODE_VERSION=26.14.0
-ARG JAVET_V8_VERSION=15.9.128.65
-ARG JAVET_VERSION=6.0.5
+ARG JAVET_NODE_VERSION=26.15.1
+ARG JAVET_V8_VERSION=16.0.141.32
+ARG JAVET_VERSION=6.0.6
 ARG TEMPORAL_VERSION=0.2.3
 
 ###########################################

@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License"),
@@ -43,6 +43,12 @@ namespace Javet {
                 RunOnce = 1,
                 RunTillNoMoreTasks = 0,
             };
+        };
+
+        enum class V8CachedDataState : jint {
+            None = 0,
+            Accepted = 1,
+            Rejected = 2,
         };
 
         namespace V8ContextType {

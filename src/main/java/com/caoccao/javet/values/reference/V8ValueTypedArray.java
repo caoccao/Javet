@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,9 +43,9 @@ import java.util.Objects;
  * }
  * </pre>
  * <p>
- * Other needs, e.g. a typed array that only covers a part of its array buffer
- * (created by {@code subarray()} or a small Node.js {@code Buffer} in a shared pool),
- * go to the manual data extraction via the native ByteBuffer.
+ * Use {@link #copyContents()} to copy just the bytes covered by this view, for example
+ * a {@code subarray()} or a small Node.js {@code Buffer} in a shared pool.
+ * For direct access to the view, use the native ByteBuffer.
  * <ol>
  * <li>Get array buffer and apply try-with-resource.</li>
  * <li>Duplicate the native ByteBuffer, which covers the whole array buffer.</li>
@@ -143,6 +143,11 @@ public class V8ValueTypedArray extends V8ValueObject implements IV8ValueTypedArr
     V8ValueTypedArray(V8Runtime v8Runtime, long handle, int type) throws JavetException {
         super(v8Runtime, handle);
         setType(V8ValueType.parse(type));
+    }
+
+    @Override
+    public byte[] copyContents() throws JavetException {
+        return checkV8Runtime().getV8Internal().typedArrayCopyContents(this);
     }
 
     /**
@@ -278,7 +283,7 @@ public class V8ValueTypedArray extends V8ValueObject implements IV8ValueTypedArr
     @Override
     @CheckReturnValue
     public V8ValueArrayBuffer getBuffer() throws JavetException {
-        return get(PROPERTY_BUFFER);
+        return checkV8Runtime().getV8Internal().arrayBufferViewGetBuffer(this);
     }
 
     @Override

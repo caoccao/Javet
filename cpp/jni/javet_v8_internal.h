@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -42,6 +42,8 @@
 #include <src/objects/objects.h>
 #include <src/objects/objects-inl.h>
 #include <src/api/api-inl.h>
+#include <src/objects/contexts-inl.h>
+#include <src/objects/js-array-buffer-inl.h>
 #include <src/objects/js-function-inl.h>
 #include <src/objects/shared-function-info-inl.h>
 #include <src/objects/string-set-inl.h>
@@ -65,12 +67,12 @@
 
 using V8internalBlockingBehavior = v8::internal::BlockingBehavior;
 using V8InternalBuiltin = v8::internal::Builtin;
-using V8InternalDisallowCompilation = v8::internal::DisallowCompilation;
 using V8InternalDisallowGarbageCollection = v8::internal::DisallowGarbageCollection;
 using V8InternalFlagList = v8::internal::FlagList;
 using V8InternalHeapObject = v8::internal::HeapObject;
 using V8InternalIncrementalStringBuilder = v8::internal::IncrementalStringBuilder;
 using V8InternalIsolate = v8::internal::Isolate;
+using V8InternalJSArrayBuffer = v8::internal::JSArrayBuffer;
 using V8InternalJSFunction = v8::internal::JSFunction;
 using V8InternalJSObject = v8::internal::JSObject;
 using V8InternalModule = v8::internal::Module;

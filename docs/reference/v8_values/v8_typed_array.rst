@@ -40,6 +40,29 @@ All typed array share the same V8 value type ``V8ValueTypedArray``. They can be 
         }
     }
 
+Create Views over an Existing Buffer
+====================================
+
+``V8Runtime`` and ``V8Scope`` can create typed arrays over an existing ``ArrayBuffer`` or ``SharedArrayBuffer`` from the same runtime. All views share the original bytes. The buffer's current byte length must fit in a Java ``int``. The offset is measured in bytes and must be a multiple of the element size. The length counts elements.
+
+.. code-block:: java
+
+    try (V8ValueArrayBuffer buffer = v8Runtime.createV8ValueArrayBuffer(16);
+         V8ValueTypedArray whole = v8Runtime.createV8ValueTypedArray(V8ValueType.Int32Array, buffer);
+         V8ValueTypedArray tail = v8Runtime.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 4);
+         V8ValueTypedArray pair = v8Runtime.createV8ValueTypedArray(V8ValueType.Int32Array, buffer, 4, 2)) {
+        assertEquals(4, whole.getLength());
+        assertEquals(3, tail.getLength());
+        assertEquals(2, pair.getLength());
+        pair.set(0, 42);
+        assertEquals(42, whole.getInteger(1));
+        assertEquals(42, tail.getInteger(0));
+    }
+
+Omit the length or pass any negative length to cover the rest of an existing buffer. On a fixed buffer, the remaining bytes must form complete elements. On a resizable or growable buffer, the view tracks the number of complete elements as the buffer changes. A non-negative length, including zero, creates a fixed-length view. Allocating a new buffer requires a non-negative length.
+
+Use ``copyContents()`` to copy only the bytes in the view. The ``from*()`` and ``to*()`` methods operate on the entire backing buffer.
+
 Play with Float16Array
 ======================
 

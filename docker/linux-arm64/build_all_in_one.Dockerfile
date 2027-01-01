@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026. caoccao.com Sam Cao
+# Copyright (c) 2021-2027. caoccao.com Sam Cao
 # All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +16,7 @@
 # Usage: docker build -t javet:local -f docker/linux-arm64/build_all_in_one.Dockerfile .
 
 # The base image is built by docker/linux-arm64/base_all_in_one.Dockerfile.
-FROM sjtucaocao/javet-arm64:6.0.5
+FROM sjtucaocao/javet-arm64:6.0.6
 WORKDIR /
 
 # Copy Javet

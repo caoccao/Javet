@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026. caoccao.com Sam Cao
+# Copyright (c) 2021-2027. caoccao.com Sam Cao
 # All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,15 +16,15 @@
 # Usage: docker build \
 #  -t javet-local \
 #  --build-arg JAVET_REPO=sjtucaocao/javet \
-#  --build-arg JAVET_NODE_VERSION=26.14.0 \
-#  --build-arg JAVET_V8_VERSION=15.9.128.65 \
-#  --build-arg JAVET_VERSION=6.0.5 \
+#  --build-arg JAVET_NODE_VERSION=26.15.1 \
+#  --build-arg JAVET_V8_VERSION=16.0.141.32 \
+#  --build-arg JAVET_VERSION=6.0.6 \
 #  -f docker/linux-arm64/build_artifact.Dockerfile .
 
 ARG JAVET_REPO=sjtucaocao/javet
-ARG JAVET_NODE_VERSION=26.14.0
-ARG JAVET_V8_VERSION=15.9.128.65
-ARG JAVET_VERSION=6.0.5
+ARG JAVET_NODE_VERSION=26.15.1
+ARG JAVET_V8_VERSION=16.0.141.32
+ARG JAVET_VERSION=6.0.6
 
 FROM ${JAVET_REPO}:arm64-base-node_${JAVET_NODE_VERSION} as base-node
 

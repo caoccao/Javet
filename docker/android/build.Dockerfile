@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026. caoccao.com Sam Cao
+# Copyright (c) 2021-2027. caoccao.com Sam Cao
 # All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +16,7 @@
 # Usage: docker build -t javet-android:local -f docker/android/build.Dockerfile .
 
 # The base image is built by docker/android/base.Dockerfile.
-FROM --platform=linux/amd64 sjtucaocao/javet-android:6.0.5
+FROM --platform=linux/amd64 sjtucaocao/javet-android:6.0.6
 WORKDIR /
 
 # Copy Javet

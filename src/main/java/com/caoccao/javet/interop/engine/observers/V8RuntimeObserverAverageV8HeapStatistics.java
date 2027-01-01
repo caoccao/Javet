@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -85,6 +85,7 @@ public class V8RuntimeObserverAverageV8HeapStatistics implements IV8RuntimeObser
         long numberOfDetachedContexts = 0;
         long numberOfNativeContexts = 0;
         long peakMallocedMemory = 0;
+        long totalAllocatedBytes = 0;
         long totalAvailableSize = 0;
         long totalGlobalHandlesSize = 0;
         long totalHeapSize = 0;
@@ -109,6 +110,7 @@ public class V8RuntimeObserverAverageV8HeapStatistics implements IV8RuntimeObser
                         numberOfDetachedContexts += v8HeapStatistics.getNumberOfDetachedContexts();
                         numberOfNativeContexts += v8HeapStatistics.getNumberOfNativeContexts();
                         peakMallocedMemory += v8HeapStatistics.getPeakMallocedMemory();
+                        totalAllocatedBytes += v8HeapStatistics.getTotalAllocatedBytes();
                         totalAvailableSize += v8HeapStatistics.getTotalAvailableSize();
                         totalGlobalHandlesSize += v8HeapStatistics.getTotalGlobalHandlesSize();
                         totalHeapSize += v8HeapStatistics.getTotalHeapSize();
@@ -129,6 +131,7 @@ public class V8RuntimeObserverAverageV8HeapStatistics implements IV8RuntimeObser
                 numberOfDetachedContexts = numberOfDetachedContexts / count;
                 numberOfNativeContexts = numberOfNativeContexts / count;
                 peakMallocedMemory = peakMallocedMemory / count;
+                totalAllocatedBytes = totalAllocatedBytes / count;
                 totalAvailableSize = totalAvailableSize / count;
                 totalGlobalHandlesSize = totalGlobalHandlesSize / count;
                 totalHeapSize = totalHeapSize / count;
@@ -146,6 +149,7 @@ public class V8RuntimeObserverAverageV8HeapStatistics implements IV8RuntimeObser
                 numberOfDetachedContexts,
                 numberOfNativeContexts,
                 peakMallocedMemory,
+                totalAllocatedBytes,
                 totalAvailableSize,
                 totalGlobalHandlesSize,
                 totalHeapSize,

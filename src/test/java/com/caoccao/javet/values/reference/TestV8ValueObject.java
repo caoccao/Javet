@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,9 +21,12 @@ import com.caoccao.javet.annotations.V8Function;
 import com.caoccao.javet.annotations.V8Property;
 import com.caoccao.javet.entities.JavetEntityFunction;
 import com.caoccao.javet.enums.JSFunctionType;
+import com.caoccao.javet.enums.V8PropertyAttribute;
+import com.caoccao.javet.exceptions.JavetError;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.exceptions.JavetExecutionException;
 import com.caoccao.javet.interfaces.IJavetAnonymous;
+import com.caoccao.javet.interop.V8Runtime;
 import com.caoccao.javet.interop.callback.JavetCallbackContext;
 import com.caoccao.javet.mock.MockAnnotationBasedCallbackReceiver;
 import com.caoccao.javet.utils.JavetResourceUtils;
@@ -41,6 +44,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -332,6 +336,80 @@ public class TestV8ValueObject extends BaseTestJavetRuntime {
                     "2021-01-27T01:17:03.719Z[UTC]",
                     v8ValueObject.getPropertyZonedDateTime("k").withZoneSameInstant(ZoneId.of("UTC")).toString());
             assertEquals(1, v8Runtime.getReferenceCount());
+        }
+    }
+
+    @Test
+    public void testGetPropertyAttributes() throws JavetException {
+        try (V8ValueObject v8ValueObject = v8Runtime.getExecutor(
+                "Object.defineProperties({ plain: undefined }, {" +
+                        " readOnly: { value: 1, enumerable: true, configurable: true }," +
+                        " hidden: { value: 2, writable: true, configurable: true }," +
+                        " permanent: { value: 3, writable: true, enumerable: true }," +
+                        " constant: { value: 4 } })").execute()) {
+            assertNull(v8ValueObject.getPropertyAttributes("missing"));
+            assertEquals(EnumSet.of(V8PropertyAttribute.None), v8ValueObject.getPropertyAttributes("plain"));
+            assertEquals(EnumSet.of(V8PropertyAttribute.ReadOnly), v8ValueObject.getPropertyAttributes("readOnly"));
+            assertEquals(EnumSet.of(V8PropertyAttribute.DontEnum), v8ValueObject.getPropertyAttributes("hidden"));
+            assertEquals(EnumSet.of(V8PropertyAttribute.DontDelete), v8ValueObject.getPropertyAttributes("permanent"));
+            assertEquals(EnumSet.of(V8PropertyAttribute.ReadOnly, V8PropertyAttribute.DontEnum,
+                    V8PropertyAttribute.DontDelete), v8ValueObject.getPropertyAttributes("constant"));
+        }
+    }
+
+    @Test
+    public void testGetPropertyAttributesExceptions() throws JavetException {
+        try (V8ValueObject proxy = v8Runtime.getExecutor(
+                "new Proxy({}, { getOwnPropertyDescriptor() { throw new Error('lookup failed'); } })").execute();
+             V8ValueObject key = v8Runtime.getExecutor("({ toString() { throw new Error('key failed'); } })").execute()) {
+            assertEquals("Error: lookup failed", assertThrows(JavetExecutionException.class,
+                    () -> proxy.getPropertyAttributes("x")).getMessage());
+            assertEquals("Error: key failed", assertThrows(JavetExecutionException.class,
+                    () -> proxy.getPropertyAttributes(key)).getMessage());
+            assertEquals(2, v8Runtime.getExecutor("1 + 1").executeInteger());
+        }
+    }
+
+    @Test
+    public void testGetPropertyAttributesInherited() throws JavetException {
+        try (V8ValueObject v8ValueObject = v8Runtime.getExecutor(
+                "Object.create(Object.defineProperty({}, 'x', {" +
+                        " get() { throw new Error('unexpected getter'); }, set(value) {} })," +
+                        " { x: { value: 1, writable: true, enumerable: true, configurable: true } })").execute()) {
+            assertEquals(EnumSet.of(V8PropertyAttribute.None), v8ValueObject.getPropertyAttributes("x"));
+            assertTrue(v8ValueObject.delete("x"));
+            assertFalse(v8ValueObject.hasOwnProperty("x"));
+            assertEquals(EnumSet.of(V8PropertyAttribute.DontEnum, V8PropertyAttribute.DontDelete),
+                    v8ValueObject.getPropertyAttributes("x"));
+        }
+    }
+
+    @Test
+    public void testGetPropertyAttributesInvalidArguments() throws JavetException {
+        V8ValueSymbol closedKey = v8Runtime.createV8ValueSymbol("key");
+        closedKey.close();
+        try (V8ValueObject v8ValueObject = v8Runtime.createV8ValueObject();
+             V8Runtime otherRuntime = v8Host.createV8Runtime();
+             V8ValueSymbol foreignKey = otherRuntime.createV8ValueSymbol("key")) {
+            assertThrows(NullPointerException.class, () -> v8ValueObject.getPropertyAttributes(null));
+            assertEquals(JavetError.RuntimeAlreadyClosed, assertThrows(JavetException.class,
+                    () -> v8ValueObject.getPropertyAttributes(closedKey)).getError());
+            assertThrows(IllegalArgumentException.class, () -> v8ValueObject.getPropertyAttributes(foreignKey));
+        }
+    }
+
+    @Test
+    public void testGetPropertyAttributesKeys() throws JavetException {
+        try (V8ValueArray v8ValueArray = v8Runtime.getExecutor(
+                "Object.defineProperty([, 42], Symbol.for('key'), { value: 1, enumerable: true })").execute();
+             V8ValueSymbol symbol = v8Runtime.createV8ValueSymbol("key", true);
+             V8ValueSymbol otherSymbol = v8Runtime.createV8ValueSymbol("key")) {
+            assertNull(v8ValueArray.getPropertyAttributes(0));
+            assertEquals(EnumSet.of(V8PropertyAttribute.None), v8ValueArray.getPropertyAttributes(1));
+            assertEquals(EnumSet.of(V8PropertyAttribute.ReadOnly, V8PropertyAttribute.DontDelete),
+                    v8ValueArray.getPropertyAttributes(symbol));
+            assertNull(v8ValueArray.getPropertyAttributes(otherSymbol));
+            assertEquals(EnumSet.of(V8PropertyAttribute.DontEnum), symbol.getPropertyAttributes("toString"));
         }
     }
 

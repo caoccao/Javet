@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ package com.caoccao.javet.interop;
 import com.caoccao.javet.annotations.CheckReturnValue;
 import com.caoccao.javet.enums.JSFunctionType;
 import com.caoccao.javet.enums.JSScopeType;
+import com.caoccao.javet.enums.V8PropertyAttribute;
 import com.caoccao.javet.enums.V8ValueInternalType;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.interop.callback.JavetCallbackContext;
@@ -26,17 +27,28 @@ import com.caoccao.javet.values.V8Value;
 import com.caoccao.javet.values.primitive.*;
 import com.caoccao.javet.values.reference.*;
 
+import java.util.EnumSet;
 import java.util.Objects;
 
 /**
  * The V8 internal API that delegates operations to the V8 runtime.
+ *
+ * @since 1.0.2
  */
 public final class V8Internal {
     /**
      * The V8 runtime.
+     *
+     * @since 1.0.2
      */
     private final V8Runtime v8Runtime;
 
+    /**
+     * Creates the internal API for a V8 runtime.
+     *
+     * @param v8Runtime the V8 runtime
+     * @since 1.0.2
+     */
     V8Internal(V8Runtime v8Runtime) {
         this.v8Runtime = Objects.requireNonNull(v8Runtime);
     }
@@ -45,9 +57,109 @@ public final class V8Internal {
      * Adds a reference to the V8 runtime.
      *
      * @param iV8ValueReference the V8 value reference
+     * @since 1.0.2
      */
     public void addReference(IV8ValueReference iV8ValueReference) {
         v8Runtime.addReference(iV8ValueReference);
+    }
+
+    /**
+     * Copies bytes between V8 array buffers.
+     *
+     * @param sourceV8ValueArrayBuffer the source array buffer
+     * @param sourceStart              the starting byte offset in the source
+     * @param bytesToCopy              the maximum number of bytes to copy
+     * @param targetV8ValueArrayBuffer the target array buffer
+     * @param targetStart              the starting byte offset in the target
+     * @return the number of bytes copied
+     * @throws JavetException if either buffer is closed or the copy is not supported
+     * @since 6.0.6
+     */
+    public int arrayBufferCopyBytes(
+            V8ValueArrayBuffer sourceV8ValueArrayBuffer, int sourceStart, int bytesToCopy,
+            V8ValueArrayBuffer targetV8ValueArrayBuffer, int targetStart) throws JavetException {
+        return v8Runtime.arrayBufferCopyBytes(
+                sourceV8ValueArrayBuffer, sourceStart, bytesToCopy, targetV8ValueArrayBuffer, targetStart);
+    }
+
+    /**
+     * Gets the current byte length of an array buffer.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return the current byte length, or zero if detached
+     * @throws JavetException if the length exceeds the Java integer range
+     * @since 6.0.6
+     */
+    public int arrayBufferGetByteLength(V8ValueArrayBuffer v8ValueArrayBuffer) throws JavetException {
+        return v8Runtime.arrayBufferGetByteLength(v8ValueArrayBuffer);
+    }
+
+    /**
+     * Gets the maximum byte length of an array buffer.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return the maximum byte length, or zero if detached
+     * @since 6.0.6
+     */
+    public long arrayBufferGetMaxByteLength(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Runtime.arrayBufferGetMaxByteLength(v8ValueArrayBuffer);
+    }
+
+    /**
+     * Checks whether an array buffer is detachable.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if detachable
+     * @since 6.0.6
+     */
+    public boolean arrayBufferIsDetachable(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Runtime.arrayBufferIsDetachable(v8ValueArrayBuffer);
+    }
+
+    /**
+     * Checks whether an array buffer has been detached.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if detached
+     * @since 6.0.6
+     */
+    public boolean arrayBufferIsDetached(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Runtime.arrayBufferIsDetached(v8ValueArrayBuffer);
+    }
+
+    /**
+     * Checks whether the contents of an array buffer are immutable.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if immutable
+     * @since 6.0.6
+     */
+    public boolean arrayBufferIsImmutable(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Runtime.arrayBufferIsImmutable(v8ValueArrayBuffer);
+    }
+
+    /**
+     * Checks whether an array buffer is resizable or growable by JavaScript.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if resizable or growable
+     * @since 6.0.6
+     */
+    public boolean arrayBufferIsResizableByUserJavaScript(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Runtime.arrayBufferIsResizableByUserJavaScript(v8ValueArrayBuffer);
+    }
+
+    /**
+     * Gets the backing buffer of a typed array or DataView.
+     *
+     * @param iV8ValueObject the typed array or DataView
+     * @return the underlying ArrayBuffer or SharedArrayBuffer
+     * @throws JavetException if the buffer cannot be retrieved
+     * @since 6.0.6
+     */
+    @CheckReturnValue
+    public V8ValueArrayBuffer arrayBufferViewGetBuffer(IV8ValueObject iV8ValueObject) throws JavetException {
+        return v8Runtime.arrayBufferViewGetBuffer(iV8ValueObject);
     }
 
     /**
@@ -56,6 +168,7 @@ public final class V8Internal {
      * @param iV8ValueArray the V8 value array
      * @return the array length
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public int arrayGetLength(IV8ValueArray iV8ValueArray) throws JavetException {
         return v8Runtime.arrayGetLength(iV8ValueArray);
@@ -67,6 +180,7 @@ public final class V8Internal {
      * @param iV8ValueTypedArray the V8 value typed array
      * @return the typed array length
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public int arrayGetLength(IV8ValueTypedArray iV8ValueTypedArray) throws JavetException {
         return v8Runtime.arrayGetLength(iV8ValueTypedArray);
@@ -81,6 +195,7 @@ public final class V8Internal {
      * @param endIndex      the end index
      * @return the number of values retrieved
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public int batchArrayGet(
             IV8ValueArray iV8ValueArray, V8Value[] v8Values, int startIndex, int endIndex)
@@ -97,6 +212,7 @@ public final class V8Internal {
      * @param length         the length
      * @return the number of key-value pairs retrieved
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public int batchObjectGet(
             IV8ValueObject iV8ValueObject, V8Value[] v8ValueKeys, V8Value[] v8ValueValues, int length)
@@ -109,6 +225,7 @@ public final class V8Internal {
      *
      * @param v8ValueBooleanObject the V8 value boolean object
      * @return the V8 value boolean
+     * @since 3.0.4
      */
     public V8ValueBoolean booleanObjectValueOf(V8ValueBooleanObject v8ValueBooleanObject) {
         return v8Runtime.booleanObjectValueOf(v8ValueBooleanObject);
@@ -119,6 +236,7 @@ public final class V8Internal {
      *
      * @param iV8ValueReference the V8 value reference
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public void clearWeak(IV8ValueReference iV8ValueReference) throws JavetException {
         v8Runtime.clearWeak(iV8ValueReference);
@@ -132,6 +250,7 @@ public final class V8Internal {
      * @param referenceCopy     whether to perform a reference copy
      * @return the cloned V8 value
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.2
      */
     @CheckReturnValue
     public <T extends V8Value> T cloneV8Value(
@@ -148,6 +267,7 @@ public final class V8Internal {
      * @param index      the index
      * @return the V8 value
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     @CheckReturnValue
     public <T extends V8Value> T contextGet(IV8Context iV8Context, int index) throws JavetException {
@@ -160,6 +280,7 @@ public final class V8Internal {
      * @param iV8Context the V8 context
      * @return the context length
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public int contextGetLength(IV8Context iV8Context) throws JavetException {
         return v8Runtime.contextGetLength(iV8Context);
@@ -172,6 +293,7 @@ public final class V8Internal {
      * @param contextTypeId the context type ID
      * @return true if the context matches the type
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public boolean contextIsContextType(IV8Context iV8Context, int contextTypeId) throws JavetException {
         return v8Runtime.contextIsContextType(iV8Context, contextTypeId);
@@ -184,6 +306,7 @@ public final class V8Internal {
      * @param length     the length
      * @return true if the length was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public boolean contextSetLength(IV8Context iV8Context, int length) throws JavetException {
         return v8Runtime.contextSetLength(iV8Context, length);
@@ -194,6 +317,7 @@ public final class V8Internal {
      *
      * @param v8ValueDoubleObject the V8 value double object
      * @return the V8 value number
+     * @since 3.0.4
      */
     public V8ValueNumber<?> doubleObjectValueOf(V8ValueDoubleObject v8ValueDoubleObject) {
         return v8Runtime.doubleObjectValueOf(v8ValueDoubleObject);
@@ -206,6 +330,7 @@ public final class V8Internal {
      * @param iV8ValueReference2 the second V8 value reference
      * @return true if the references are equal
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public boolean equals(IV8ValueReference iV8ValueReference1, IV8ValueReference iV8ValueReference2)
             throws JavetException {
@@ -222,6 +347,7 @@ public final class V8Internal {
      * @param v8Values       the arguments
      * @return the result of the function call
      * @throws JavetException if a V8 error occurs
+     * @since 3.0.4
      */
     @CheckReturnValue
     public <T extends V8Value> T functionCall(
@@ -238,6 +364,7 @@ public final class V8Internal {
      * @param v8Values       the arguments
      * @return the constructed V8 value
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public <T extends V8Value> T functionCallAsConstructor(
@@ -250,6 +377,7 @@ public final class V8Internal {
      *
      * @param iV8ValueFunction the V8 value function
      * @return true if the compiled code can be discarded
+     * @since 2.0.1
      */
     public boolean functionCanDiscardCompiled(IV8ValueFunction iV8ValueFunction) {
         return v8Runtime.functionCanDiscardCompiled(iV8ValueFunction);
@@ -262,6 +390,7 @@ public final class V8Internal {
      * @param sourceIV8ValueFunction the source V8 value function
      * @return true if the scope info was copied successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public boolean functionCopyScopeInfoFrom(
             IV8ValueFunction targetIV8ValueFunction,
@@ -274,6 +403,7 @@ public final class V8Internal {
      *
      * @param iV8ValueFunction the V8 value function
      * @return true if the compiled code was discarded successfully
+     * @since 2.0.1
      */
     public boolean functionDiscardCompiled(IV8ValueFunction iV8ValueFunction) {
         return v8Runtime.functionDiscardCompiled(iV8ValueFunction);
@@ -285,6 +415,7 @@ public final class V8Internal {
      * @param iV8ValueFunction the V8 value function
      * @return the argument names
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.3
      */
     public String[] functionGetArguments(IV8ValueFunction iV8ValueFunction) throws JavetException {
         return v8Runtime.functionGetArguments(iV8ValueFunction);
@@ -296,6 +427,7 @@ public final class V8Internal {
      * @param iV8ValueFunction the V8 value function
      * @return the cached data as a byte array
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public byte[] functionGetCachedData(IV8ValueFunction iV8ValueFunction) throws JavetException {
         return v8Runtime.functionGetCachedData(iV8ValueFunction);
@@ -307,6 +439,7 @@ public final class V8Internal {
      * @param iV8ValueFunction the V8 value function
      * @return the V8 context
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     @CheckReturnValue
     public V8Context functionGetContext(IV8ValueFunction iV8ValueFunction) throws JavetException {
@@ -319,6 +452,7 @@ public final class V8Internal {
      * @param iV8ValueFunction the V8 value function
      * @return the internal properties as a V8 value array
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public IV8ValueArray functionGetInternalProperties(IV8ValueFunction iV8ValueFunction) throws JavetException {
@@ -330,6 +464,7 @@ public final class V8Internal {
      *
      * @param iV8ValueFunction the V8 value function
      * @return the JS function type
+     * @since 2.2.0
      */
     public JSFunctionType functionGetJSFunctionType(IV8ValueFunction iV8ValueFunction) {
         return v8Runtime.functionGetJSFunctionType(iV8ValueFunction);
@@ -340,6 +475,7 @@ public final class V8Internal {
      *
      * @param iV8ValueFunction the V8 value function
      * @return the JS scope type
+     * @since 2.2.0
      */
     public JSScopeType functionGetJSScopeType(IV8ValueFunction iV8ValueFunction) {
         return v8Runtime.functionGetJSScopeType(iV8ValueFunction);
@@ -352,6 +488,7 @@ public final class V8Internal {
      * @param options          the options for getting scope infos
      * @return the scope infos as a V8 value array
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.2
      */
     @CheckReturnValue
     public IV8ValueArray functionGetScopeInfos(
@@ -362,11 +499,25 @@ public final class V8Internal {
     }
 
     /**
+     * Gets the script metadata of a V8 function.
+     *
+     * @param iV8ValueFunction the V8 value function
+     * @return the script metadata, or null if unavailable
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    public IV8ValueFunction.ScriptMetadata functionGetScriptMetadata(IV8ValueFunction iV8ValueFunction)
+            throws JavetException {
+        return v8Runtime.functionGetScriptMetadata(iV8ValueFunction);
+    }
+
+    /**
      * Gets the script source of a V8 function.
      *
      * @param iV8ValueFunction the V8 value function
      * @return the script source
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public IV8ValueFunction.ScriptSource functionGetScriptSource(IV8ValueFunction iV8ValueFunction) throws JavetException {
         return v8Runtime.functionGetScriptSource(iV8ValueFunction);
@@ -378,6 +529,7 @@ public final class V8Internal {
      * @param iV8ValueFunction the V8 value function
      * @return the source code
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public String functionGetSourceCode(IV8ValueFunction iV8ValueFunction) throws JavetException {
         return v8Runtime.functionGetSourceCode(iV8ValueFunction);
@@ -388,6 +540,7 @@ public final class V8Internal {
      *
      * @param iV8ValueFunction the V8 value function
      * @return true if the function is compiled
+     * @since 2.0.1
      */
     public boolean functionIsCompiled(IV8ValueFunction iV8ValueFunction) {
         return v8Runtime.functionIsCompiled(iV8ValueFunction);
@@ -398,6 +551,7 @@ public final class V8Internal {
      *
      * @param iV8ValueFunction the V8 value function
      * @return true if the function is wrapped
+     * @since 2.0.3
      */
     public boolean functionIsWrapped(IV8ValueFunction iV8ValueFunction) {
         return v8Runtime.functionIsWrapped(iV8ValueFunction);
@@ -410,6 +564,7 @@ public final class V8Internal {
      * @param v8Context        the V8 context
      * @return true if the context was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public boolean functionSetContext(
             IV8ValueFunction iV8ValueFunction, V8Context v8Context) throws JavetException {
@@ -424,6 +579,7 @@ public final class V8Internal {
      * @param cloneScript      whether to clone the script
      * @return true if the script source was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public boolean functionSetScriptSource(
             IV8ValueFunction iV8ValueFunction, IV8ValueFunction.ScriptSource scriptSource, boolean cloneScript)
@@ -439,6 +595,7 @@ public final class V8Internal {
      * @param cloneScript      whether to clone the script
      * @return true if the source code was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.0.1
      */
     public boolean functionSetSourceCode(
             IV8ValueFunction iV8ValueFunction, String sourceCode, boolean cloneScript)
@@ -452,6 +609,7 @@ public final class V8Internal {
      * @param iV8ValueObject the V8 value object
      * @param internalType   the V8 value internal type
      * @return true if the object has the internal type
+     * @since 1.0.2
      */
     public boolean hasInternalType(IV8ValueObject iV8ValueObject, V8ValueInternalType internalType) {
         return v8Runtime.hasInternalType(iV8ValueObject, internalType);
@@ -463,6 +621,7 @@ public final class V8Internal {
      * @param v8ValueIntegerObject the V8 value integer object
      * @return the V8 value integer
      * @throws JavetException if a V8 error occurs
+     * @since 3.0.4
      */
     public V8ValueInteger integerObjectValueOf(V8ValueIntegerObject v8ValueIntegerObject) throws JavetException {
         return v8Runtime.integerObjectValueOf(v8ValueIntegerObject);
@@ -473,6 +632,7 @@ public final class V8Internal {
      *
      * @param iV8ValueReference the V8 value reference
      * @return true if the reference is weak
+     * @since 1.0.2
      */
     public boolean isWeak(IV8ValueReference iV8ValueReference) {
         return v8Runtime.isWeak(iV8ValueReference);
@@ -484,6 +644,7 @@ public final class V8Internal {
      * @param v8ValueLongObject the V8 value long object
      * @return the V8 value long
      * @throws JavetException if a V8 error occurs
+     * @since 3.0.4
      */
     public V8ValueLong longObjectValueOf(V8ValueLongObject v8ValueLongObject) throws JavetException {
         return v8Runtime.longObjectValueOf(v8ValueLongObject);
@@ -495,6 +656,7 @@ public final class V8Internal {
      * @param iV8ValueMap the V8 value map
      * @return the V8 value array
      * @throws JavetException if a V8 error occurs
+     * @since 3.0.4
      */
     @CheckReturnValue
     public V8ValueArray mapAsArray(IV8ValueMap iV8ValueMap) throws JavetException {
@@ -505,6 +667,7 @@ public final class V8Internal {
      * Clears all entries from a V8 map.
      *
      * @param iV8ValueMap the V8 value map
+     * @since 3.0.4
      */
     public void mapClear(IV8ValueMap iV8ValueMap) {
         v8Runtime.mapClear(iV8ValueMap);
@@ -517,6 +680,7 @@ public final class V8Internal {
      * @param key         the key
      * @return true if the entry was deleted
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapDelete(IV8ValueMap iV8ValueMap, V8Value key) throws JavetException {
         return v8Runtime.mapDelete(iV8ValueMap, key);
@@ -530,6 +694,7 @@ public final class V8Internal {
      * @param key         the key
      * @return the V8 value
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public <T extends V8Value> T mapGet(IV8ValueMap iV8ValueMap, V8Value key) throws JavetException {
@@ -543,6 +708,7 @@ public final class V8Internal {
      * @param key         the key
      * @return the boolean value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public Boolean mapGetBoolean(
             IV8ValueMap iV8ValueMap, V8Value key)
@@ -557,6 +723,7 @@ public final class V8Internal {
      * @param key         the key
      * @return the double value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public Double mapGetDouble(
             IV8ValueMap iV8ValueMap, V8Value key)
@@ -571,6 +738,7 @@ public final class V8Internal {
      * @param key         the key
      * @return the integer value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public Integer mapGetInteger(
             IV8ValueMap iV8ValueMap, V8Value key)
@@ -585,6 +753,7 @@ public final class V8Internal {
      * @param key         the key
      * @return the long value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public Long mapGetLong(
             IV8ValueMap iV8ValueMap, V8Value key)
@@ -598,6 +767,7 @@ public final class V8Internal {
      * @param iV8ValueMap the V8 value map
      * @return the map size
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public int mapGetSize(IV8ValueMap iV8ValueMap) throws JavetException {
         return v8Runtime.mapGetSize(iV8ValueMap);
@@ -610,6 +780,7 @@ public final class V8Internal {
      * @param key         the key
      * @return the string value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public String mapGetString(
             IV8ValueMap iV8ValueMap, V8Value key)
@@ -624,6 +795,7 @@ public final class V8Internal {
      * @param value       the value to check
      * @return true if the map contains the value
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapHas(IV8ValueMap iV8ValueMap, V8Value value) throws JavetException {
         return v8Runtime.mapHas(iV8ValueMap, value);
@@ -636,6 +808,7 @@ public final class V8Internal {
      * @param v8Values    the key-value pairs
      * @return true if the pairs were set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapSet(IV8ValueMap iV8ValueMap, V8Value... v8Values) throws JavetException {
         return v8Runtime.mapSet(iV8ValueMap, v8Values);
@@ -649,6 +822,7 @@ public final class V8Internal {
      * @param value       the boolean value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapSetBoolean(
             IV8ValueMap iV8ValueMap, V8Value key, boolean value)
@@ -664,6 +838,7 @@ public final class V8Internal {
      * @param value       the double value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapSetDouble(
             IV8ValueMap iV8ValueMap, V8Value key, double value)
@@ -679,6 +854,7 @@ public final class V8Internal {
      * @param value       the integer value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapSetInteger(
             IV8ValueMap iV8ValueMap, V8Value key, int value)
@@ -694,6 +870,7 @@ public final class V8Internal {
      * @param value       the long value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapSetLong(
             IV8ValueMap iV8ValueMap, V8Value key, long value)
@@ -708,6 +885,7 @@ public final class V8Internal {
      * @param key         the key
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapSetNull(IV8ValueMap iV8ValueMap, V8Value key) throws JavetException {
         return v8Runtime.mapSetNull(iV8ValueMap, key);
@@ -721,6 +899,7 @@ public final class V8Internal {
      * @param value       the string value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapSetString(
             IV8ValueMap iV8ValueMap, V8Value key, String value)
@@ -735,6 +914,7 @@ public final class V8Internal {
      * @param key         the key
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean mapSetUndefined(IV8ValueMap iV8ValueMap, V8Value key) throws JavetException {
         return v8Runtime.mapSetUndefined(iV8ValueMap, key);
@@ -748,6 +928,7 @@ public final class V8Internal {
      * @param resultRequired whether a result is required
      * @return the evaluation result
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     @CheckReturnValue
     public <T extends V8Value> T moduleEvaluate(
@@ -761,6 +942,7 @@ public final class V8Internal {
      * @param iV8Module the V8 module
      * @return the cached data as a byte array
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public byte[] moduleGetCachedData(IV8Module iV8Module) throws JavetException {
         return v8Runtime.moduleGetCachedData(iV8Module);
@@ -772,6 +954,7 @@ public final class V8Internal {
      * @param iV8Module the V8 module
      * @return the V8 value error
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     @CheckReturnValue
     public V8ValueError moduleGetException(IV8Module iV8Module) throws JavetException {
@@ -784,9 +967,21 @@ public final class V8Internal {
      * @param iV8Module the V8 module
      * @return the identity hash
      * @throws JavetException if a V8 error occurs
+     * @since 3.1.0
      */
     public int moduleGetIdentityHash(IV8Module iV8Module) throws JavetException {
         return v8Runtime.moduleGetIdentityHash(iV8Module);
+    }
+
+    /**
+     * Gets the static requests of a V8 module.
+     *
+     * @param iV8Module the V8 module
+     * @return the module requests
+     * @since 6.0.6
+     */
+    public IV8Module.ModuleRequest[] moduleGetModuleRequests(IV8Module iV8Module) {
+        return v8Runtime.moduleGetModuleRequests(iV8Module);
     }
 
     /**
@@ -795,6 +990,7 @@ public final class V8Internal {
      * @param iV8Module the V8 module
      * @return the namespace V8 value
      * @throws JavetException if a V8 error occurs
+     * @since 3.1.0
      */
     @CheckReturnValue
     public V8Value moduleGetNamespace(IV8Module iV8Module) throws JavetException {
@@ -807,6 +1003,7 @@ public final class V8Internal {
      * @param iV8Module the V8 module
      * @return the resource name
      * @throws JavetException if a V8 error occurs
+     * @since 3.1.0
      */
     public String moduleGetResourceName(IV8Module iV8Module) throws JavetException {
         return v8Runtime.moduleGetResourceName(iV8Module);
@@ -818,6 +1015,7 @@ public final class V8Internal {
      * @param iV8Module the V8 module
      * @return the script ID
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public int moduleGetScriptId(IV8Module iV8Module) throws JavetException {
         return v8Runtime.moduleGetScriptId(iV8Module);
@@ -829,6 +1027,7 @@ public final class V8Internal {
      * @param iV8Module the V8 module
      * @return the module status
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public int moduleGetStatus(IV8Module iV8Module) throws JavetException {
         return v8Runtime.moduleGetStatus(iV8Module);
@@ -840,9 +1039,21 @@ public final class V8Internal {
      * @param iV8Module the V8 module
      * @return true if the module was instantiated successfully
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public boolean moduleInstantiate(IV8Module iV8Module) throws JavetException {
         return v8Runtime.moduleInstantiate(iV8Module);
+    }
+
+    /**
+     * Checks whether the instantiated module graph contains top-level await.
+     *
+     * @param iV8Module the V8 module
+     * @return true if the module graph is asynchronous
+     * @since 6.0.6
+     */
+    public boolean moduleIsGraphAsync(IV8Module iV8Module) {
+        return v8Runtime.moduleIsGraphAsync(iV8Module);
     }
 
     /**
@@ -850,6 +1061,7 @@ public final class V8Internal {
      *
      * @param iV8Module the V8 module
      * @return true if the module is a source text module
+     * @since 3.0.1
      */
     public boolean moduleIsSourceTextModule(IV8Module iV8Module) {
         return v8Runtime.moduleIsSourceTextModule(iV8Module);
@@ -860,6 +1072,7 @@ public final class V8Internal {
      *
      * @param iV8Module the V8 module
      * @return true if the module is a synthetic module
+     * @since 3.0.1
      */
     public boolean moduleIsSyntheticModule(IV8Module iV8Module) {
         return v8Runtime.moduleIsSyntheticModule(iV8Module);
@@ -872,6 +1085,7 @@ public final class V8Internal {
      * @param key            the key
      * @return true if the property was deleted
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectDelete(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
         return v8Runtime.objectDelete(iV8ValueObject, key);
@@ -884,6 +1098,7 @@ public final class V8Internal {
      * @param propertyName   the private property name
      * @return true if the private property was deleted
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectDeletePrivateProperty(IV8ValueObject iV8ValueObject, String propertyName) throws JavetException {
         return v8Runtime.objectDeletePrivateProperty(iV8ValueObject, propertyName);
@@ -897,6 +1112,7 @@ public final class V8Internal {
      * @param key            the key
      * @return the V8 value
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public <T extends V8Value> T objectGet(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
@@ -910,6 +1126,7 @@ public final class V8Internal {
      * @param key            the key
      * @return the boolean value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public Boolean objectGetBoolean(
             IV8ValueObject iV8ValueObject, V8Value key)
@@ -924,6 +1141,7 @@ public final class V8Internal {
      * @param key            the key
      * @return the double value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public Double objectGetDouble(
             IV8ValueObject iV8ValueObject, V8Value key)
@@ -937,6 +1155,7 @@ public final class V8Internal {
      * @param iV8ValueReference the V8 value reference
      * @return the identity hash
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public int objectGetIdentityHash(IV8ValueReference iV8ValueReference) throws JavetException {
         return v8Runtime.objectGetIdentityHash(iV8ValueReference);
@@ -949,6 +1168,7 @@ public final class V8Internal {
      * @param key            the key
      * @return the integer value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public Integer objectGetInteger(
             IV8ValueObject iV8ValueObject, V8Value key)
@@ -963,6 +1183,7 @@ public final class V8Internal {
      * @param key            the key
      * @return the long value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public Long objectGetLong(
             IV8ValueObject iV8ValueObject, V8Value key)
@@ -976,6 +1197,7 @@ public final class V8Internal {
      * @param iV8ValueObject the V8 value object
      * @return the own property names as a V8 value array
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public IV8ValueArray objectGetOwnPropertyNames(
@@ -991,6 +1213,7 @@ public final class V8Internal {
      * @param propertyName   the private property name
      * @return the V8 value
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public <T extends V8Value> T objectGetPrivateProperty(IV8ValueObject iV8ValueObject, String propertyName)
@@ -1006,10 +1229,25 @@ public final class V8Internal {
      * @param key            the key
      * @return the property V8 value
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public <T extends V8Value> T objectGetProperty(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
         return v8Runtime.objectGetProperty(iV8ValueObject, key);
+    }
+
+    /**
+     * Gets the attributes of an own or inherited property.
+     *
+     * @param iV8ValueObject the V8 value object
+     * @param key            the property key
+     * @return the property attributes, or {@code null} if the property is absent
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    public EnumSet<V8PropertyAttribute> objectGetPropertyAttributes(IV8ValueObject iV8ValueObject, V8Value key)
+            throws JavetException {
+        return v8Runtime.objectGetPropertyAttributes(iV8ValueObject, key);
     }
 
     /**
@@ -1018,6 +1256,7 @@ public final class V8Internal {
      * @param iV8ValueObject the V8 value object
      * @return the property names as a V8 value array
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public IV8ValueArray objectGetPropertyNames(IV8ValueObject iV8ValueObject) throws JavetException {
@@ -1031,6 +1270,7 @@ public final class V8Internal {
      * @param iV8ValueObject the V8 value object
      * @return the prototype V8 value object
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public <T extends IV8ValueObject> T objectGetPrototype(IV8ValueObject iV8ValueObject) throws JavetException {
@@ -1044,6 +1284,7 @@ public final class V8Internal {
      * @param key            the key
      * @return the string value, or null
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public String objectGetString(
             IV8ValueObject iV8ValueObject, V8Value key)
@@ -1058,6 +1299,7 @@ public final class V8Internal {
      * @param value          the value to check
      * @return true if the object has the value
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectHas(IV8ValueObject iV8ValueObject, V8Value value) throws JavetException {
         return v8Runtime.objectHas(iV8ValueObject, value);
@@ -1070,6 +1312,7 @@ public final class V8Internal {
      * @param key            the key
      * @return true if the object has the own property
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectHasOwnProperty(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
         return v8Runtime.objectHasOwnProperty(iV8ValueObject, key);
@@ -1082,6 +1325,7 @@ public final class V8Internal {
      * @param propertyName   the private property name
      * @return true if the object has the private property
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectHasPrivateProperty(IV8ValueObject iV8ValueObject, String propertyName) throws JavetException {
         return v8Runtime.objectHasPrivateProperty(iV8ValueObject, propertyName);
@@ -1097,6 +1341,7 @@ public final class V8Internal {
      * @param v8Values       the arguments
      * @return the result of the invocation
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     @CheckReturnValue
     public <T extends V8Value> T objectInvoke(
@@ -1110,6 +1355,7 @@ public final class V8Internal {
      *
      * @param iV8ValueObject the V8 value object
      * @return true if the object is frozen
+     * @since 3.1.3
      */
     public boolean objectIsFrozen(IV8ValueObject iV8ValueObject) {
         return v8Runtime.objectIsFrozen(iV8ValueObject);
@@ -1120,6 +1366,7 @@ public final class V8Internal {
      *
      * @param iV8ValueObject the V8 value object
      * @return true if the object is sealed
+     * @since 3.1.3
      */
     public boolean objectIsSealed(IV8ValueObject iV8ValueObject) {
         return v8Runtime.objectIsSealed(iV8ValueObject);
@@ -1132,6 +1379,7 @@ public final class V8Internal {
      * @param v8Values       the key-value pairs
      * @return true if the pairs were set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSet(IV8ValueObject iV8ValueObject, V8Value... v8Values) throws JavetException {
         return v8Runtime.objectSet(iV8ValueObject, v8Values);
@@ -1146,6 +1394,7 @@ public final class V8Internal {
      * @param javetCallbackContextSetter the setter callback context
      * @return true if the accessor was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetAccessor(
             IV8ValueObject iV8ValueObject,
@@ -1164,6 +1413,7 @@ public final class V8Internal {
      * @param value          the boolean value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetBoolean(
             IV8ValueObject iV8ValueObject, V8Value key, boolean value)
@@ -1179,6 +1429,7 @@ public final class V8Internal {
      * @param value          the double value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetDouble(
             IV8ValueObject iV8ValueObject, V8Value key, double value)
@@ -1194,6 +1445,7 @@ public final class V8Internal {
      * @param value          the integer value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetInteger(
             IV8ValueObject iV8ValueObject, V8Value key, int value)
@@ -1209,6 +1461,7 @@ public final class V8Internal {
      * @param value          the long value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetLong(
             IV8ValueObject iV8ValueObject, V8Value key, long value)
@@ -1223,6 +1476,7 @@ public final class V8Internal {
      * @param key            the key
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetNull(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
         return v8Runtime.objectSetNull(iV8ValueObject, key);
@@ -1236,6 +1490,7 @@ public final class V8Internal {
      * @param propertyValue  the property value
      * @return true if the private property was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetPrivateProperty(
             IV8ValueObject iV8ValueObject, String propertyName, V8Value propertyValue)
@@ -1251,6 +1506,7 @@ public final class V8Internal {
      * @param value          the value
      * @return true if the property was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetProperty(
             IV8ValueObject iV8ValueObject, V8Value key, V8Value value)
@@ -1265,6 +1521,7 @@ public final class V8Internal {
      * @param iV8ValueObjectPrototype the prototype V8 value object
      * @return true if the prototype was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetPrototype(
             IV8ValueObject iV8ValueObject, IV8ValueObject iV8ValueObjectPrototype)
@@ -1280,6 +1537,7 @@ public final class V8Internal {
      * @param value          the string value
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetString(
             IV8ValueObject iV8ValueObject, V8Value key, String value)
@@ -1294,6 +1552,7 @@ public final class V8Internal {
      * @param key            the key
      * @return true if the value was set successfully
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean objectSetUndefined(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
         return v8Runtime.objectSetUndefined(iV8ValueObject, key);
@@ -1305,6 +1564,7 @@ public final class V8Internal {
      * @param iV8ValueReference the V8 value reference
      * @return the proto string
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public String objectToProtoString(IV8ValueReference iV8ValueReference) throws JavetException {
         return v8Runtime.objectToProtoString(iV8ValueReference);
@@ -1318,6 +1578,7 @@ public final class V8Internal {
      * @param functionHandle  the catch function handle
      * @return the V8 value promise
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public <T extends V8ValuePromise> T promiseCatch(
             IV8ValuePromise iV8ValuePromise, IV8ValueFunction functionHandle) throws JavetException {
@@ -1330,6 +1591,7 @@ public final class V8Internal {
      * @param iV8ValuePromise the V8 value promise
      * @return the V8 value promise
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public V8ValuePromise promiseGetPromise(IV8ValuePromise iV8ValuePromise) throws JavetException {
         return v8Runtime.promiseGetPromise(iV8ValuePromise);
@@ -1342,6 +1604,7 @@ public final class V8Internal {
      * @param iV8ValuePromise the V8 value promise
      * @return the promise result
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public <T extends V8Value> T promiseGetResult(IV8ValuePromise iV8ValuePromise) throws JavetException {
         return v8Runtime.promiseGetResult(iV8ValuePromise);
@@ -1352,6 +1615,7 @@ public final class V8Internal {
      *
      * @param iV8ValuePromise the V8 value promise
      * @return the promise state
+     * @since 1.0.2
      */
     public int promiseGetState(IV8ValuePromise iV8ValuePromise) {
         return v8Runtime.promiseGetState(iV8ValuePromise);
@@ -1362,6 +1626,7 @@ public final class V8Internal {
      *
      * @param iV8ValuePromise the V8 value promise
      * @return true if the promise has a handler
+     * @since 1.0.2
      */
     public boolean promiseHasHandler(IV8ValuePromise iV8ValuePromise) {
         return v8Runtime.promiseHasHandler(iV8ValuePromise);
@@ -1371,6 +1636,7 @@ public final class V8Internal {
      * Marks a V8 promise as handled.
      *
      * @param iV8ValuePromise the V8 value promise
+     * @since 1.0.2
      */
     public void promiseMarkAsHandled(IV8ValuePromise iV8ValuePromise) {
         v8Runtime.promiseMarkAsHandled(iV8ValuePromise);
@@ -1382,6 +1648,7 @@ public final class V8Internal {
      * @param v8ValuePromise the V8 value promise
      * @param v8Value        the rejection value
      * @return true if the promise was rejected successfully
+     * @since 1.0.2
      */
     public boolean promiseReject(V8ValuePromise v8ValuePromise, V8Value v8Value) {
         return v8Runtime.promiseReject(v8ValuePromise, v8Value);
@@ -1393,6 +1660,7 @@ public final class V8Internal {
      * @param v8ValuePromise the V8 value promise
      * @param v8Value        the resolution value
      * @return true if the promise was resolved successfully
+     * @since 1.0.2
      */
     public boolean promiseResolve(V8ValuePromise v8ValuePromise, V8Value v8Value) {
         return v8Runtime.promiseResolve(v8ValuePromise, v8Value);
@@ -1407,6 +1675,7 @@ public final class V8Internal {
      * @param functionRejectedHandle  the rejected function handle
      * @return the V8 value promise
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     @CheckReturnValue
     public <T extends V8ValuePromise> T promiseThen(
@@ -1421,6 +1690,7 @@ public final class V8Internal {
      * @param iV8ValueProxy the V8 value proxy
      * @return the handler V8 value object
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     @CheckReturnValue
     public V8ValueObject proxyGetHandler(IV8ValueProxy iV8ValueProxy) throws JavetException {
@@ -1433,6 +1703,7 @@ public final class V8Internal {
      * @param iV8ValueProxy the V8 value proxy
      * @return the target V8 value object
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     @CheckReturnValue
     public V8ValueObject proxyGetTarget(IV8ValueProxy iV8ValueProxy) throws JavetException {
@@ -1445,6 +1716,7 @@ public final class V8Internal {
      * @param iV8ValueProxy the V8 value proxy
      * @return true if the proxy is revoked
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public boolean proxyIsRevoked(IV8ValueProxy iV8ValueProxy) throws JavetException {
         return v8Runtime.proxyIsRevoked(iV8ValueProxy);
@@ -1455,6 +1727,7 @@ public final class V8Internal {
      *
      * @param iV8ValueProxy the V8 value proxy
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public void proxyRevoke(IV8ValueProxy iV8ValueProxy) throws JavetException {
         v8Runtime.proxyRevoke(iV8ValueProxy);
@@ -1465,6 +1738,7 @@ public final class V8Internal {
      *
      * @param iV8ValueReference the V8 value reference
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public void removeReference(IV8ValueReference iV8ValueReference) throws JavetException {
         v8Runtime.removeReference(iV8ValueReference);
@@ -1476,6 +1750,7 @@ public final class V8Internal {
      * @param iV8ValueObject1 the first V8 value object
      * @param iV8ValueObject2 the second V8 value object
      * @return true if the objects have the same value
+     * @since 1.0.2
      */
     public boolean sameValue(IV8ValueObject iV8ValueObject1, IV8ValueObject iV8ValueObject2) {
         return v8Runtime.sameValue(iV8ValueObject1, iV8ValueObject2);
@@ -1487,6 +1762,7 @@ public final class V8Internal {
      * @param iV8Script the V8 script
      * @return the cached data as a byte array
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public byte[] scriptGetCachedData(IV8Script iV8Script) throws JavetException {
         return v8Runtime.scriptGetCachedData(iV8Script);
@@ -1498,6 +1774,7 @@ public final class V8Internal {
      * @param iV8Script the V8 script
      * @return the resource name
      * @throws JavetException if a V8 error occurs
+     * @since 3.1.0
      */
     public String scriptGetResourceName(IV8Script iV8Script) throws JavetException {
         return v8Runtime.scriptGetResourceName(iV8Script);
@@ -1511,6 +1788,7 @@ public final class V8Internal {
      * @param resultRequired whether a result is required
      * @return the script result
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public <T extends V8Value> T scriptRun(
             IV8Script iV8Script, boolean resultRequired) throws JavetException {
@@ -1523,6 +1801,7 @@ public final class V8Internal {
      * @param iV8ValueSet the V8 value set
      * @param key         the value to add
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public void setAdd(IV8ValueSet iV8ValueSet, V8Value key) throws JavetException {
         v8Runtime.setAdd(iV8ValueSet, key);
@@ -1534,6 +1813,7 @@ public final class V8Internal {
      * @param iV8ValueSet the V8 value set
      * @return the V8 value array
      * @throws JavetException if a V8 error occurs
+     * @since 3.0.4
      */
     @CheckReturnValue
     public V8ValueArray setAsArray(IV8ValueSet iV8ValueSet) throws JavetException {
@@ -1544,6 +1824,7 @@ public final class V8Internal {
      * Clears all values from a V8 set.
      *
      * @param iV8ValueSet the V8 value set
+     * @since 3.0.4
      */
     public void setClear(IV8ValueSet iV8ValueSet) {
         v8Runtime.setClear(iV8ValueSet);
@@ -1556,6 +1837,7 @@ public final class V8Internal {
      * @param key         the value to delete
      * @return true if the value was deleted
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean setDelete(IV8ValueSet iV8ValueSet, V8Value key) throws JavetException {
         return v8Runtime.setDelete(iV8ValueSet, key);
@@ -1567,6 +1849,7 @@ public final class V8Internal {
      * @param iV8ValueSet the V8 value set
      * @return the set size
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public int setGetSize(IV8ValueSet iV8ValueSet) throws JavetException {
         return v8Runtime.setGetSize(iV8ValueSet);
@@ -1579,6 +1862,7 @@ public final class V8Internal {
      * @param key         the value to check
      * @return true if the set contains the value
      * @throws JavetException if a V8 error occurs
+     * @since 2.2.0
      */
     public boolean setHas(IV8ValueSet iV8ValueSet, V8Value key) throws JavetException {
         return v8Runtime.setHas(iV8ValueSet, key);
@@ -1588,6 +1872,7 @@ public final class V8Internal {
      * Sets a V8 value reference to weak.
      *
      * @param iV8ValueReference the V8 value reference
+     * @since 1.0.2
      */
     public void setWeak(IV8ValueReference iV8ValueReference) {
         v8Runtime.setWeak(iV8ValueReference);
@@ -1599,6 +1884,7 @@ public final class V8Internal {
      * @param iV8ValueObject1 the first V8 value object
      * @param iV8ValueObject2 the second V8 value object
      * @return true if the objects are strictly equal
+     * @since 1.0.2
      */
     public boolean strictEquals(IV8ValueObject iV8ValueObject1, IV8ValueObject iV8ValueObject2) {
         return v8Runtime.strictEquals(iV8ValueObject1, iV8ValueObject2);
@@ -1609,6 +1895,7 @@ public final class V8Internal {
      *
      * @param v8ValueStringObject the V8 value string object
      * @return the V8 value string
+     * @since 3.0.4
      */
     public V8ValueString stringObjectValueOf(V8ValueStringObject v8ValueStringObject) {
         return v8Runtime.stringObjectValueOf(v8ValueStringObject);
@@ -1619,6 +1906,7 @@ public final class V8Internal {
      *
      * @param v8ValueSymbol the V8 value symbol
      * @return the symbol description
+     * @since 3.0.4
      */
     public String symbolDescription(V8ValueSymbol v8ValueSymbol) {
         return v8Runtime.symbolDescription(v8ValueSymbol);
@@ -1629,6 +1917,7 @@ public final class V8Internal {
      *
      * @param v8ValueSymbolObject the V8 value symbol object
      * @return the V8 value symbol
+     * @since 3.0.4
      */
     public V8ValueSymbol symbolObjectValueOf(V8ValueSymbolObject v8ValueSymbolObject) {
         return v8Runtime.symbolObjectValueOf(v8ValueSymbolObject);
@@ -1639,6 +1928,7 @@ public final class V8Internal {
      *
      * @param v8ValueSymbol the V8 value symbol
      * @return the V8 value symbol object
+     * @since 3.0.4
      */
     public V8ValueSymbolObject symbolToObject(V8ValueSymbol v8ValueSymbol) {
         return v8Runtime.symbolToObject(v8ValueSymbol);
@@ -1650,8 +1940,21 @@ public final class V8Internal {
      * @param iV8ValueReference the V8 value reference
      * @return the string representation
      * @throws JavetException if a V8 error occurs
+     * @since 1.0.2
      */
     public String toString(IV8ValueReference iV8ValueReference) throws JavetException {
         return v8Runtime.toString(iV8ValueReference);
+    }
+
+    /**
+     * Copies the raw bytes covered by a V8 typed array.
+     *
+     * @param iV8ValueTypedArray the V8 typed array
+     * @return the copied bytes
+     * @throws JavetException if the copy fails
+     * @since 6.0.6
+     */
+    public byte[] typedArrayCopyContents(IV8ValueTypedArray iV8ValueTypedArray) throws JavetException {
+        return v8Runtime.typedArrayCopyContents(iV8ValueTypedArray);
     }
 }

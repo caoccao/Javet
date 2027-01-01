@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -71,6 +71,27 @@ import static com.caoccao.javet.exceptions.JavetError.PARAMETER_FEATURE;
 @SuppressWarnings("unchecked")
 public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     /**
+     * The array buffers must belong to the same V8 runtime.
+     *
+     * @since 6.0.6
+     */
+    protected static final String ERROR_ARRAY_BUFFERS_MUST_BELONG_TO_THE_SAME_V8_RUNTIME =
+            "Array buffers must belong to the same V8 runtime.";
+    /**
+     * The array buffer must belong to this V8 runtime.
+     *
+     * @since 6.0.6
+     */
+    protected static final String ERROR_ARRAY_BUFFER_MUST_BELONG_TO_THIS_V8_RUNTIME =
+            "Array buffer must belong to this V8 runtime.";
+    /**
+     * The array buffer offsets and byte count must be non-negative.
+     *
+     * @since 6.0.6
+     */
+    protected static final String ERROR_ARRAY_BUFFER_OFFSETS_AND_BYTE_COUNT_MUST_BE_NON_NEGATIVE =
+            "Array buffer offsets and byte count must be non-negative.";
+    /**
      * The constant ERROR_BYTE_BUFFER_MUST_BE_DIRECT.
      *
      * @since 2.2.0
@@ -82,6 +103,13 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
      * @since 2.2.0
      */
     protected static final String ERROR_HANDLE_MUST_BE_VALID = "Handle must be valid.";
+    /**
+     * The property key must belong to this V8 runtime.
+     *
+     * @since 6.0.6
+     */
+    protected static final String ERROR_PROPERTY_KEY_MUST_BELONG_TO_THIS_V8_RUNTIME =
+            "Property key must belong to this V8 runtime.";
     /**
      * The constant ERROR_SYMBOL_DESCRIPTION_CANNOT_BE_EMPTY.
      *
@@ -131,12 +159,6 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
      * @since 0.7.0
      */
     static final long INVALID_HANDLE = 0L;
-    /**
-     * The Property data view.
-     *
-     * @since 0.7.2
-     */
-    static final String PROPERTY_DATA_VIEW = "DataView";
     /**
      * The V8 value boolean false index.
      *
@@ -504,6 +526,119 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
         if (!isClosed()) {
             v8Native.allowCodeGenerationFromStrings(handle, allow);
         }
+    }
+
+    /**
+     * Copies bytes between V8 array buffers.
+     *
+     * @param sourceV8ValueArrayBuffer the source array buffer
+     * @param sourceStart              the starting byte offset in the source
+     * @param bytesToCopy              the maximum number of bytes to copy
+     * @param targetV8ValueArrayBuffer the target array buffer
+     * @param targetStart              the starting byte offset in the target
+     * @return the number of bytes copied
+     * @throws JavetException if either buffer is closed or the copy is not supported
+     * @since 6.0.6
+     */
+    int arrayBufferCopyBytes(
+            V8ValueArrayBuffer sourceV8ValueArrayBuffer, int sourceStart, int bytesToCopy,
+            V8ValueArrayBuffer targetV8ValueArrayBuffer, int targetStart) throws JavetException {
+        if (sourceV8ValueArrayBuffer.checkV8Runtime() != this || targetV8ValueArrayBuffer.checkV8Runtime() != this) {
+            throw new IllegalArgumentException(ERROR_ARRAY_BUFFERS_MUST_BELONG_TO_THE_SAME_V8_RUNTIME);
+        }
+        if (sourceStart < 0 || bytesToCopy < 0 || targetStart < 0) {
+            throw new IllegalArgumentException(ERROR_ARRAY_BUFFER_OFFSETS_AND_BYTE_COUNT_MUST_BE_NON_NEGATIVE);
+        }
+        if (jsRuntimeType.isNode() && sourceV8ValueArrayBuffer.getType() != targetV8ValueArrayBuffer.getType()) {
+            throw new JavetException(JavetError.NotSupported, SimpleMap.of(
+                    PARAMETER_FEATURE, "Copying between ArrayBuffer and SharedArrayBuffer in Node.js mode"));
+        }
+        return v8Native.arrayBufferCopyBytes(
+                handle, sourceV8ValueArrayBuffer.getHandle(), sourceStart, bytesToCopy,
+                targetV8ValueArrayBuffer.getHandle(), targetStart);
+    }
+
+    /**
+     * Gets the current byte length of an array buffer.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return the current byte length, or zero if detached
+     * @throws JavetException if the length exceeds the Java integer range
+     * @since 6.0.6
+     */
+    @SuppressWarnings("RedundantThrows")
+    int arrayBufferGetByteLength(V8ValueArrayBuffer v8ValueArrayBuffer) throws JavetException {
+        return v8Native.arrayBufferGetByteLength(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Gets the maximum byte length of an array buffer.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return the maximum byte length, or zero if detached
+     * @since 6.0.6
+     */
+    long arrayBufferGetMaxByteLength(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferGetMaxByteLength(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Checks whether an array buffer is detachable.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if detachable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsDetachable(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferIsDetachable(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Checks whether an array buffer has been detached.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if detached
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsDetached(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferIsDetached(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Checks whether the contents of an array buffer are immutable.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if immutable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsImmutable(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferIsImmutable(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Checks whether an array buffer is resizable or growable by JavaScript.
+     *
+     * @param v8ValueArrayBuffer the array buffer
+     * @return true if resizable or growable
+     * @since 6.0.6
+     */
+    boolean arrayBufferIsResizableByUserJavaScript(V8ValueArrayBuffer v8ValueArrayBuffer) {
+        return v8Native.arrayBufferIsResizableByUserJavaScript(handle, v8ValueArrayBuffer.getHandle());
+    }
+
+    /**
+     * Gets the backing buffer of a typed array or DataView.
+     *
+     * @param iV8ValueObject the typed array or DataView
+     * @return the underlying ArrayBuffer or SharedArrayBuffer
+     * @throws JavetException if the buffer cannot be retrieved
+     * @since 6.0.6
+     */
+    @CheckReturnValue
+    @SuppressWarnings("RedundantThrows")
+    V8ValueArrayBuffer arrayBufferViewGetBuffer(IV8ValueObject iV8ValueObject) throws JavetException {
+        return (V8ValueArrayBuffer) v8Native.arrayBufferViewGetBuffer(
+                handle, iV8ValueObject.getHandle(), iV8ValueObject.getType().getId());
     }
 
     /**
@@ -1007,14 +1142,10 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     @CheckReturnValue
     @Override
     public V8ValueDataView createV8ValueDataView(V8ValueArrayBuffer v8ValueArrayBuffer) throws JavetException {
-        Objects.requireNonNull(v8ValueArrayBuffer);
-        try (V8Value v8Value = getExecutor(PROPERTY_DATA_VIEW).execute()) {
-            if (v8Value instanceof V8ValueFunction) {
-                V8ValueFunction v8ValueFunction = (V8ValueFunction) v8Value;
-                return v8ValueFunction.callAsConstructor(v8ValueArrayBuffer);
-            }
+        if (Objects.requireNonNull(v8ValueArrayBuffer).checkV8Runtime() != this) {
+            throw new IllegalArgumentException(ERROR_ARRAY_BUFFER_MUST_BELONG_TO_THIS_V8_RUNTIME);
         }
-        throw new JavetException(JavetError.NotSupported, SimpleMap.of(PARAMETER_FEATURE, PROPERTY_DATA_VIEW));
+        return (V8ValueDataView) v8Native.dataViewCreate(handle, v8ValueArrayBuffer.getHandle());
     }
 
     @Override
@@ -1197,7 +1328,17 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
 
     @Override
     @CheckReturnValue
-    public V8ValueTypedArray createV8ValueTypedArray(V8ValueType type, int length) throws JavetException {
+    public V8ValueTypedArray createV8ValueTypedArray(
+            V8ValueType type, V8ValueArrayBuffer v8ValueArrayBuffer, int byteOffset, int length) throws JavetException {
+        final long v8ValueArrayBufferHandle;
+        if (v8ValueArrayBuffer == null && byteOffset == 0) {
+            v8ValueArrayBufferHandle = INVALID_HANDLE;
+        } else {
+            if (Objects.requireNonNull(v8ValueArrayBuffer).checkV8Runtime() != this) {
+                throw new IllegalArgumentException(ERROR_ARRAY_BUFFER_MUST_BELONG_TO_THIS_V8_RUNTIME);
+            }
+            v8ValueArrayBufferHandle = v8ValueArrayBuffer.getHandle();
+        }
         switch (type) {
             case Int8Array:
             case Uint8Array:
@@ -1211,17 +1352,20 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
             case Float64Array:
             case BigInt64Array:
             case BigUint64Array:
-                try (V8Value v8Value = getGlobalObject().get(type.getName())) {
-                    if (v8Value instanceof V8ValueFunction) {
-                        V8ValueFunction v8ValueFunction = (V8ValueFunction) v8Value;
-                        return v8ValueFunction.callAsConstructor(createV8ValueInteger(length));
-                    }
+                if (isClosed()) {
+                    return null;
                 }
-                break;
+                V8ValueTypedArray v8ValueTypedArray = (V8ValueTypedArray) v8Native.typedArrayCreate(
+                        handle, v8ValueArrayBufferHandle, type.getId(), byteOffset, length);
+                if (v8ValueTypedArray == null) {
+                    String message = V8ErrorTemplate.rangeErrorInvalidTypedArrayLength(length);
+                    String detailedMessage = V8ValueErrorType.RangeError.getName() + ": " + message;
+                    throw new JavetExecutionException(new JavetScriptingError(message, detailedMessage, null), null);
+                }
+                return v8ValueTypedArray;
             default:
-                break;
+                throw new JavetException(JavetError.NotSupported, SimpleMap.of(PARAMETER_FEATURE, type.getName()));
         }
-        throw new JavetException(JavetError.NotSupported, SimpleMap.of(PARAMETER_FEATURE, type.getName()));
     }
 
     @Override
@@ -1491,6 +1635,20 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
         return (IV8ValueArray) v8Native.functionGetScopeInfos(
                 handle, iV8ValueFunction.getHandle(), iV8ValueFunction.getType().getId(),
                 options.isIncludeGlobalVariables(), options.isIncludeScopeTypeGlobal());
+    }
+
+    /**
+     * Gets the script metadata of a V8 function.
+     *
+     * @param iV8ValueFunction the V8 value function
+     * @return the script metadata, or null if unavailable
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    @SuppressWarnings("RedundantThrows")
+    IV8ValueFunction.ScriptMetadata functionGetScriptMetadata(IV8ValueFunction iV8ValueFunction) throws JavetException {
+        return (IV8ValueFunction.ScriptMetadata) v8Native.functionGetScriptMetadata(
+                handle, iV8ValueFunction.getHandle(), iV8ValueFunction.getType().getId());
     }
 
     /**
@@ -2671,6 +2829,18 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     }
 
     /**
+     * Gets the static requests of a V8 module.
+     *
+     * @param iV8Module the V8 module
+     * @return the module requests
+     * @since 6.0.6
+     */
+    IV8Module.ModuleRequest[] moduleGetModuleRequests(IV8Module iV8Module) {
+        return (IV8Module.ModuleRequest[]) v8Native.moduleGetModuleRequests(
+                handle, iV8Module.getHandle(), iV8Module.getType().getId());
+    }
+
+    /**
      * Gets the namespace from a module.
      *
      * @param iV8Module the V8 module
@@ -2736,6 +2906,17 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     @SuppressWarnings("RedundantThrows")
     boolean moduleInstantiate(IV8Module iV8Module) throws JavetException {
         return v8Native.moduleInstantiate(handle, iV8Module.getHandle(), iV8Module.getType().getId());
+    }
+
+    /**
+     * Checks whether the instantiated module graph contains top-level await.
+     *
+     * @param iV8Module the V8 module
+     * @return true if the module graph is asynchronous
+     * @since 6.0.6
+     */
+    boolean moduleIsGraphAsync(IV8Module iV8Module) {
+        return v8Native.moduleIsGraphAsync(handle, iV8Module.getHandle(), iV8Module.getType().getId());
     }
 
     /**
@@ -2950,6 +3131,27 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     <T extends V8Value> T objectGetProperty(IV8ValueObject iV8ValueObject, V8Value key) throws JavetException {
         return (T) v8Native.objectGetProperty(
                 handle, iV8ValueObject.getHandle(), iV8ValueObject.getType().getId(), key, V8ValueUtils.getV8ValueTypeId(key));
+    }
+
+    /**
+     * Gets the attributes of an own or inherited property.
+     *
+     * @param iV8ValueObject the V8 value object
+     * @param key            the property key
+     * @return the property attributes, or {@code null} if the property is absent
+     * @throws JavetException if a V8 error occurs
+     * @since 6.0.6
+     */
+    EnumSet<V8PropertyAttribute> objectGetPropertyAttributes(IV8ValueObject iV8ValueObject, V8Value key)
+            throws JavetException {
+        if (key instanceof V8ValueReference && ((V8ValueReference) key).checkV8Runtime() != this) {
+            throw new IllegalArgumentException(ERROR_PROPERTY_KEY_MUST_BELONG_TO_THIS_V8_RUNTIME);
+        }
+        int attributes = v8Native.objectGetPropertyAttributes(
+                handle, iV8ValueObject.getHandle(), iV8ValueObject.getType().getId(),
+                key, V8ValueUtils.getV8ValueTypeId(key));
+        return attributes < 0 ? null : IEnumBitset.getEnumSet(
+                attributes, V8PropertyAttribute.class, V8PropertyAttribute.None);
     }
 
     /**
@@ -4567,5 +4769,18 @@ public class V8Runtime implements IJavetClosable, IV8Creatable, IV8Convertible {
     @CheckReturnValue
     public <T, V extends V8Value> V toV8Value(T object) throws JavetException {
         return converter.toV8Value(this, object);
+    }
+
+    /**
+     * Copies the raw bytes covered by a V8 typed array.
+     *
+     * @param iV8ValueTypedArray the V8 typed array
+     * @return the copied bytes
+     * @throws JavetException if the copy fails
+     * @since 6.0.6
+     */
+    @SuppressWarnings("RedundantThrows")
+    byte[] typedArrayCopyContents(IV8ValueTypedArray iV8ValueTypedArray) throws JavetException {
+        return v8Native.typedArrayCopyContents(handle, iV8ValueTypedArray.getHandle(), iV8ValueTypedArray.getType().getId());
     }
 }

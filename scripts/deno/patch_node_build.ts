@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  * All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -166,6 +166,24 @@ const V8_TLS_MODEL: Patch = {
 const V8_TLS_MODEL_LOCAL_HEAP: Patch = {
   ...V8_TLS_MODEL,
   file: "deps/v8/src/heap/local-heap.h",
+};
+
+/*
+ * Temporal's node_crates pulls in Rust's standard library. On Windows,
+ * WaitOnAddress, WakeByAddressSingle and WakeByAddressAll are resolved by
+ * Synchronization.lib, which must be linked by consumers such as mksnapshot.
+ */
+const WINDOWS_CRATES_GYP_SYNCHRONIZATION: Patch = {
+  file: "deps/crates/crates.gyp",
+  reason: "Link Synchronization.lib for Rust's Windows synchronization functions",
+  os: [OS.Windows],
+  replacements: [
+    {
+      from: "'-luserenv'",
+      to: "'-lsynchronization', '-luserenv'",
+      applied: "'-lsynchronization'",
+    },
+  ],
 };
 
 /*
@@ -399,6 +417,7 @@ const PATCHES: readonly Patch[] = [
   CONFIGURE_PY_GDBJIT,
   V8_TLS_MODEL,
   V8_TLS_MODEL_LOCAL_HEAP,
+  WINDOWS_CRATES_GYP_SYNCHRONIZATION,
   ANDROID_CONFIGURE_PY,
   ANDROID_CONFIGURE_PY_CARGO_RUST_TARGET,
   androidConfigurePyIntl(false),

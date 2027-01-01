@@ -2,6 +2,26 @@
 Release Notes 6.0.x
 ===================
 
+6.0.6
+-----
+
+* Upgraded Node.js to ``v26.15.1`` `(2026-12-17) <https://nodejs.org/en/blog/release/v26.15.1>`_
+* Upgraded V8 to ``v16.0.141.32`` (2026-12-23)
+* Upgraded Visual Studio 2026 to `v18.13.2 <https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes#18.13.2>`_
+* Fixed a regression in Node.js mode where ``V8Runtime.await()`` blocked ``V8ValueFunction.call()`` on other threads
+* Added ``copyContents()`` to ``V8ValueTypedArray`` to copy only the bytes in the typed array view into a new Java ``byte[]``
+* Changed ``V8Runtime.createV8ValueTypedArray()`` to use the native V8 API without calling global JavaScript constructors
+* Changed ``V8ValueTypedArray.getBuffer()`` and ``V8ValueDataView.getBuffer()`` to retrieve the backing buffer directly from V8
+* Added ``V8ValueFunction.getScriptMetadata()`` to retrieve the script ID, original resource name, line, column, and start position without copying the script source
+* Added ``getCachedDataState()`` to ``V8Script``, ``V8Module``, and ``V8ValueFunction`` to report whether cached data was omitted, accepted, or rejected
+* Added ``V8ValueArrayBuffer.copyArrayBufferBytes()`` to copy byte ranges natively between buffers of the same kind in both modes and between ``ArrayBuffer`` and ``SharedArrayBuffer`` in V8 mode
+* Added ``V8HeapStatistics.getTotalAllocatedBytes()`` to report cumulative heap allocations in bytes since isolate creation
+* Changed ``V8Runtime.createV8ValueDataView()`` to create views natively without looking up the global ``DataView`` constructor
+* Added native inspection of current and maximum byte lengths, detachability, detachment, immutability, and resizability for ``ArrayBuffer`` and ``SharedArrayBuffer``
+* Added ``V8ValueObject.getPropertyAttributes()`` to inspect own and inherited property flags natively and distinguish missing properties from unrestricted ones
+* Added ``createV8ValueTypedArray()`` overloads to ``V8Runtime`` and ``V8Scope`` for zero-copy, fixed-length or length-tracking views over existing ``ArrayBuffer`` and ``SharedArrayBuffer`` instances
+* Added ``V8Module.getModuleRequests()`` and ``V8Module.isGraphAsync()`` to inspect static dependencies and detect top-level ``await`` across the module graph
+
 6.0.5
 -----
 

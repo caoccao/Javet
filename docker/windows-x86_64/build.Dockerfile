@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026. caoccao.com Sam Cao
+# Copyright (c) 2021-2027. caoccao.com Sam Cao
 # All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,15 +25,15 @@
 #   3. Restart docker
 
 # set DOCKER_DEFAULT_PLATFORM=windows/amd64
-# Usage: docker build -t sjtucaocao/javet-windows-x86_64:6.0.5 -m 8G -f docker/windows-x86_64/build.Dockerfile .
+# Usage: docker build -t sjtucaocao/javet-windows-x86_64:6.0.6 -m 8G -f docker/windows-x86_64/build.Dockerfile .
 
 # Multi-stage Dockerfile for building Javet on Windows x86_64
 # Based on .github/workflows/windows_x86_64_build.yml
 
 # Build arguments
-ARG JAVET_NODE_VERSION=26.14.0
-ARG JAVET_V8_VERSION=15.9.128.65
-ARG JAVET_VERSION=6.0.5
+ARG JAVET_NODE_VERSION=26.15.1
+ARG JAVET_V8_VERSION=16.0.141.32
+ARG JAVET_VERSION=6.0.6
 ARG TEMPORAL_VERSION=0.2.3
 
 ###########################################
@@ -201,12 +201,12 @@ RUN git clone https://github.com/nodejs/node.git && \
 
 # Build Node.js non-i18n
 RUN cd node && \
-    vcbuild.bat static without-intl v8temporal vs2022 && \
+    vcbuild.bat static without-intl v8temporal vs2022 projgen && \
     move out out.non-i18n
 
 # Build Node.js i18n
 RUN cd node && \
-    vcbuild.bat static full-icu vs2022 && \
+    vcbuild.bat static full-icu vs2022 projgen && \
     move out out.i18n
 
 # Copy i18n data

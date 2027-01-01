@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2026. caoccao.com Sam Cao
+ * Copyright (c) 2024-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,6 +39,17 @@ public final class V8ErrorTemplate {
      */
     public static String rangeErrorInvalidIndex(int index) {
         return "Invalid index : " + index;
+    }
+
+    /**
+     * RangeError: Invalid typed array length: ${length}.
+     *
+     * @param length the number of elements
+     * @return the message
+     * @since 6.0.6
+     */
+    public static String rangeErrorInvalidTypedArrayLength(int length) {
+        return "Invalid typed array length: " + length;
     }
 
     /**

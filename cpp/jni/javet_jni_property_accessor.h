@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -127,6 +127,15 @@ namespace Javet {
             jobject key,
             jint keyType,
             jbooleanArray primitiveFlags) noexcept;
+
+        [[nodiscard]] jint getObjectPropertyAttributes(
+            JNIEnv* jniEnv,
+            V8Runtime* v8Runtime,
+            const V8LocalContext& v8Context,
+            V8LocalValue v8LocalValue,
+            jint v8ValueType,
+            jobject key,
+            jint keyType) noexcept;
 
         [[nodiscard]] jstring getObjectString(
             JNIEnv* jniEnv,

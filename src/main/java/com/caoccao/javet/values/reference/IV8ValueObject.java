@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,7 @@
 package com.caoccao.javet.values.reference;
 
 import com.caoccao.javet.annotations.CheckReturnValue;
+import com.caoccao.javet.enums.V8PropertyAttribute;
 import com.caoccao.javet.enums.V8ValueInternalType;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.interfaces.IJavetBiConsumer;
@@ -30,6 +31,7 @@ import com.caoccao.javet.values.primitive.*;
 import java.math.BigInteger;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -692,6 +694,21 @@ public interface IV8ValueObject extends IV8ValueReference {
      */
     @CheckReturnValue
     <T extends V8Value> T getProperty(Object key) throws JavetException;
+
+    /**
+     * Gets the V8 attributes of an own or inherited property without reading its value.
+     * At a proxy, V8 checks the proxy's own property descriptor and stops the lookup.
+     * Key conversion and proxy traps may execute JavaScript.
+     *
+     * @param key the property key
+     * @return the attribute flags, a set containing only {@link V8PropertyAttribute#None}
+     * if no flags are set, or {@code null} if the property is absent
+     * @throws IllegalArgumentException if the key is a reference from another V8 runtime
+     * @throws JavetException           if a reference is closed or the lookup fails
+     * @throws NullPointerException     if the key is null
+     * @since 6.0.6
+     */
+    EnumSet<V8PropertyAttribute> getPropertyAttributes(Object key) throws JavetException;
 
     /**
      * Gets property value as boolean by key object.

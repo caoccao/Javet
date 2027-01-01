@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -127,8 +127,13 @@ namespace Javet {
         }
 
         static inline V8Runtime* FromV8Context(const V8LocalContext& v8Context) noexcept {
+#ifdef ENABLE_NODE
             auto v8RuntimePointer = v8Context->GetEmbedderData(EMBEDDER_DATA_INDEX_V8_RUNTIME)
                 ->ToBigInt(v8Context).ToLocalChecked()->Int64Value();
+#else
+            auto v8RuntimePointer = v8Context->GetEmbedderDataV2(EMBEDDER_DATA_INDEX_V8_RUNTIME)
+                .As<v8::BigInt>()->Int64Value();
+#endif
             return reinterpret_cast<V8Runtime*>(v8RuntimePointer);
         }
 
@@ -194,7 +199,11 @@ namespace Javet {
         }
 
         inline void Register(const V8LocalContext& v8Context) noexcept {
+#ifdef ENABLE_NODE
             v8Context->SetEmbedderData(EMBEDDER_DATA_INDEX_V8_RUNTIME, v8::BigInt::New(v8Isolate, TO_NATIVE_INT_64(this)));
+#else
+            v8Context->SetEmbedderDataV3(EMBEDDER_DATA_INDEX_V8_RUNTIME, v8::BigInt::New(v8Isolate, TO_NATIVE_INT_64(this)));
+#endif
         }
 
         /*
@@ -228,7 +237,11 @@ namespace Javet {
         }
 
         inline void Unregister(const V8LocalContext& v8Context) noexcept {
+#ifdef ENABLE_NODE
             v8Context->SetEmbedderData(EMBEDDER_DATA_INDEX_V8_RUNTIME, v8::BigInt::New(v8Isolate, 0));
+#else
+            v8Context->SetEmbedderDataV3(EMBEDDER_DATA_INDEX_V8_RUNTIME, v8::BigInt::New(v8Isolate, 0));
+#endif
         }
 
         virtual ~V8Runtime();

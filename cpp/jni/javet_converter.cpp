@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -86,10 +86,12 @@ namespace Javet {
         jmethodID jmethodIDV8ContextGetHandle;
 
         jclass jclassV8Module;
+        static jfieldID jfieldIDV8ModuleCachedDataState;
         jmethodID jmethodIDV8ModuleConstructor;
         jmethodID jmethodIDV8ModuleGetHandle;
 
         jclass jclassV8Script;
+        static jfieldID jfieldIDV8ScriptCachedDataState;
         jmethodID jmethodIDV8ScriptConstructor;
         jmethodID jmethodIDV8ScriptGetHandle;
 
@@ -112,6 +114,7 @@ namespace Javet {
         jmethodID jmethodIDV8ValueDoubleObjectConstructor;
 
         jclass jclassV8ValueFunction;
+        static jfieldID jfieldIDV8ValueFunctionCachedDataState;
         jmethodID jmethodIDV8ValueFunctionConstructor;
 
         jclass jclassV8ValueError;
@@ -174,6 +177,15 @@ namespace Javet {
 
         jclass jclassJavetScriptingError;
         jmethodID jmethodIDJavetScriptingErrorConstructor;
+
+        jclass jclassIV8ModuleImportAttribute;
+        jmethodID jmethodIDIV8ModuleImportAttributeConstructor;
+
+        jclass jclassIV8ModuleModuleRequest;
+        jmethodID jmethodIDIV8ModuleModuleRequestConstructor;
+
+        jclass jclassIV8ValueFunctionScriptMetadata;
+        jmethodID jmethodIDIV8ValueFunctionScriptMetadataConstructor;
 
         jclass jclassIV8ValueFunctionScriptSource;
         jmethodID jmethodIDIV8ValueFunctionScriptSourceConstructor;
@@ -482,10 +494,12 @@ namespace Javet {
             jniInitializer.GetMethodID(jmethodIDV8ContextGetHandle, jclassV8Context, "getHandle", "()J");
 
             jniInitializer.FindGlobalClass(jclassV8Module, "com/caoccao/javet/values/reference/V8Module");
+            jniInitializer.GetFieldID(jfieldIDV8ModuleCachedDataState, jclassV8Module, "cachedDataState", "I");
             jniInitializer.GetMethodID(jmethodIDV8ModuleConstructor, jclassV8Module, "<init>", "(Lcom/caoccao/javet/interop/V8Runtime;J)V");
             jniInitializer.GetMethodID(jmethodIDV8ModuleGetHandle, jclassV8Module, "getHandle", "()J");
 
             jniInitializer.FindGlobalClass(jclassV8Script, "com/caoccao/javet/values/reference/V8Script");
+            jniInitializer.GetFieldID(jfieldIDV8ScriptCachedDataState, jclassV8Script, "cachedDataState", "I");
             jniInitializer.GetMethodID(jmethodIDV8ScriptConstructor, jclassV8Script, "<init>", "(Lcom/caoccao/javet/interop/V8Runtime;J)V");
             jniInitializer.GetMethodID(jmethodIDV8ScriptGetHandle, jclassV8Script, "getHandle", "()J");
 
@@ -508,6 +522,7 @@ namespace Javet {
             jniInitializer.GetMethodID(jmethodIDV8ValueDoubleObjectConstructor, jclassV8ValueDoubleObject, "<init>", "(Lcom/caoccao/javet/interop/V8Runtime;J)V");
 
             jniInitializer.FindGlobalClass(jclassV8ValueFunction, "com/caoccao/javet/values/reference/V8ValueFunction");
+            jniInitializer.GetFieldID(jfieldIDV8ValueFunctionCachedDataState, jclassV8ValueFunction, "cachedDataState", "I");
             jniInitializer.GetMethodID(jmethodIDV8ValueFunctionConstructor, jclassV8ValueFunction, "<init>", "(Lcom/caoccao/javet/interop/V8Runtime;J)V");
 
             jniInitializer.FindGlobalClass(jclassV8ValueError, "com/caoccao/javet/values/reference/V8ValueError");
@@ -574,6 +589,15 @@ namespace Javet {
             jniInitializer.FindGlobalClass(jclassJavetScriptingError, "com/caoccao/javet/exceptions/JavetScriptingError");
             jniInitializer.GetMethodID(jmethodIDJavetScriptingErrorConstructor, jclassJavetScriptingError, "<init>", "(Lcom/caoccao/javet/values/V8Value;Ljava/lang/String;Ljava/lang/String;IIIII)V");
 
+            jniInitializer.FindGlobalClass(jclassIV8ModuleImportAttribute, "com/caoccao/javet/values/reference/IV8Module$ImportAttribute");
+            jniInitializer.GetMethodID(jmethodIDIV8ModuleImportAttributeConstructor, jclassIV8ModuleImportAttribute, "<init>", "(Ljava/lang/String;Ljava/lang/String;I)V");
+
+            jniInitializer.FindGlobalClass(jclassIV8ModuleModuleRequest, "com/caoccao/javet/values/reference/IV8Module$ModuleRequest");
+            jniInitializer.GetMethodID(jmethodIDIV8ModuleModuleRequestConstructor, jclassIV8ModuleModuleRequest, "<init>", "(Ljava/lang/String;II[Lcom/caoccao/javet/values/reference/IV8Module$ImportAttribute;)V");
+
+            jniInitializer.FindGlobalClass(jclassIV8ValueFunctionScriptMetadata, "com/caoccao/javet/values/reference/IV8ValueFunction$ScriptMetadata");
+            jniInitializer.GetMethodID(jmethodIDIV8ValueFunctionScriptMetadataConstructor, jclassIV8ValueFunctionScriptMetadata, "<init>", "(Ljava/lang/String;IIII)V");
+
             jniInitializer.FindGlobalClass(jclassIV8ValueFunctionScriptSource, "com/caoccao/javet/values/reference/IV8ValueFunction$ScriptSource");
             jniInitializer.GetMethodID(jmethodIDIV8ValueFunctionScriptSourceConstructor, jclassIV8ValueFunctionScriptSource, "<init>", "(Ljava/lang/String;II)V");
             jniInitializer.GetMethodID(jmethodIDIV8ValueFunctionScriptGetCode, jclassIV8ValueFunctionScriptSource, "getCode", "()Ljava/lang/String;");
@@ -638,6 +662,16 @@ namespace Javet {
             return byteArray;
         }
 
+        static inline void SetCachedDataState(
+            JNIEnv* jniEnv,
+            jobject externalValue,
+            jfieldID cachedDataStateFieldID,
+            Enums::V8CachedDataState cachedDataState) noexcept {
+            if (cachedDataState != Enums::V8CachedDataState::None && externalValue != nullptr && !jniEnv->ExceptionCheck()) {
+                jniEnv->SetIntField(externalValue, cachedDataStateFieldID, static_cast<jint>(cachedDataState));
+            }
+        }
+
         jobject ToExternalV8Context(
             JNIEnv* jniEnv,
             const V8Runtime* v8Runtime,
@@ -648,6 +682,47 @@ namespace Javet {
                 jmethodIDV8ContextConstructor,
                 v8Runtime,
                 v8ContextValue);
+        }
+
+        static jobjectArray ToExternalV8ImportAttributes(
+            JNIEnv* jniEnv,
+            V8Isolate* v8Isolate,
+            const V8LocalFixedArray& v8ImportAttributes) noexcept {
+            // V8 stores each attribute as a key, value and source offset.
+            const int length = v8ImportAttributes->Length() / 3;
+            auto importAttributes = jniEnv->NewObjectArray(length, jclassIV8ModuleImportAttribute, nullptr);
+            if (importAttributes == nullptr) {
+                return nullptr;
+            }
+            for (int i = 0; i < length; ++i) {
+                V8HandleScope v8HandleScope(v8Isolate);
+                const int index = i * 3;
+                auto key = ToJavaStringFromV8String(jniEnv, v8Isolate, v8ImportAttributes->Get(index).As<v8::String>());
+                if (key == nullptr) {
+                    return nullptr;
+                }
+                auto value = ToJavaStringFromV8String(jniEnv, v8Isolate, v8ImportAttributes->Get(index + 1).As<v8::String>());
+                if (value == nullptr) {
+                    return nullptr;
+                }
+                auto importAttribute = jniEnv->NewObject(
+                    jclassIV8ModuleImportAttribute,
+                    jmethodIDIV8ModuleImportAttributeConstructor,
+                    key,
+                    value,
+                    v8ImportAttributes->Get(index + 2).As<v8::Int32>()->Value());
+                DELETE_LOCAL_REF(jniEnv, key);
+                DELETE_LOCAL_REF(jniEnv, value);
+                if (importAttribute == nullptr) {
+                    return nullptr;
+                }
+                jniEnv->SetObjectArrayElement(importAttributes, i, importAttribute);
+                DELETE_LOCAL_REF(jniEnv, importAttribute);
+                if (jniEnv->ExceptionCheck()) {
+                    return nullptr;
+                }
+            }
+            return importAttributes;
         }
 
         jobject ToExternalV8Module(
@@ -662,16 +737,76 @@ namespace Javet {
                 v8Module);
         }
 
+        jobject ToExternalV8Module(
+            JNIEnv* jniEnv,
+            const V8Runtime* v8Runtime,
+            const Compiler::ModuleCompileResult& compileResult) noexcept {
+            V8LocalModule v8LocalModule;
+            if (compileResult.failed || !compileResult.compiledValue.ToLocal(&v8LocalModule)) {
+                return nullptr;
+            }
+            jobject externalValue = ToExternalV8Module(jniEnv, v8Runtime, v8LocalModule);
+            SetCachedDataState(jniEnv, externalValue, jfieldIDV8ModuleCachedDataState, compileResult.cachedDataState);
+            return externalValue;
+        }
+
+        jobjectArray ToExternalV8ModuleRequests(
+            JNIEnv* jniEnv,
+            V8Isolate* v8Isolate,
+            const V8LocalFixedArray& v8ModuleRequests) noexcept {
+            const int length = v8ModuleRequests->Length();
+            auto moduleRequests = jniEnv->NewObjectArray(length, jclassIV8ModuleModuleRequest, nullptr);
+            if (moduleRequests == nullptr) {
+                return nullptr;
+            }
+            for (int i = 0; i < length; ++i) {
+                V8HandleScope v8HandleScope(v8Isolate);
+                auto v8ModuleRequest = v8ModuleRequests->Get(i).As<v8::ModuleRequest>();
+                auto specifier = ToJavaStringFromV8String(jniEnv, v8Isolate, v8ModuleRequest->GetSpecifier());
+                if (specifier == nullptr) {
+                    return nullptr;
+                }
+                auto importAttributes = ToExternalV8ImportAttributes(jniEnv, v8Isolate, v8ModuleRequest->GetImportAttributes());
+                if (importAttributes == nullptr) {
+                    return nullptr;
+                }
+                auto moduleRequest = jniEnv->NewObject(
+                    jclassIV8ModuleModuleRequest,
+                    jmethodIDIV8ModuleModuleRequestConstructor,
+                    specifier,
+                    v8ModuleRequest->GetSourceOffset(),
+                    static_cast<jint>(v8ModuleRequest->GetPhase()),
+                    importAttributes);
+                DELETE_LOCAL_REF(jniEnv, specifier);
+                DELETE_LOCAL_REF(jniEnv, importAttributes);
+                if (moduleRequest == nullptr) {
+                    return nullptr;
+                }
+                jniEnv->SetObjectArrayElement(moduleRequests, i, moduleRequest);
+                DELETE_LOCAL_REF(jniEnv, moduleRequest);
+                if (jniEnv->ExceptionCheck()) {
+                    return nullptr;
+                }
+            }
+            return moduleRequests;
+        }
+
         jobject ToExternalV8Script(
             JNIEnv* jniEnv,
             const V8Runtime* v8Runtime,
-            const V8LocalScript& v8Script) noexcept {
-            return ToExternalV8Reference(
+            const Compiler::ScriptCompileResult& compileResult) noexcept {
+            V8LocalScript v8LocalScript;
+            if (compileResult.failed || !compileResult.compiledValue.ToLocal(&v8LocalScript)) {
+                return nullptr;
+            }
+            jobject externalValue = ToExternalV8Reference(
                 jniEnv,
                 jclassV8Script,
                 jmethodIDV8ScriptConstructor,
                 v8Runtime,
-                v8Script);
+                v8LocalScript);
+            SetCachedDataState(jniEnv, externalValue, jfieldIDV8ScriptCachedDataState, compileResult.cachedDataState);
+            return externalValue;
         }
 
         jobject ToExternalV8Value(
@@ -1179,6 +1314,24 @@ namespace Javet {
                 return actualLength;
             }
             return 0;
+        }
+
+        jobject ToExternalV8ValueFunction(
+            JNIEnv* jniEnv,
+            V8Runtime* v8Runtime,
+            const V8LocalContext& v8Context,
+            const Compiler::FunctionCompileResult& compileResult) noexcept {
+            V8LocalFunction v8LocalFunction;
+            if (compileResult.failed || !compileResult.compiledValue.ToLocal(&v8LocalFunction)) {
+                return nullptr;
+            }
+            jobject externalValue = v8Runtime->SafeToExternalV8Value(
+                jniEnv,
+                v8Runtime->v8Isolate,
+                v8Context,
+                v8LocalFunction);
+            SetCachedDataState(jniEnv, externalValue, jfieldIDV8ValueFunctionCachedDataState, compileResult.cachedDataState);
+            return externalValue;
         }
 
         jobject ToExternalV8ValueGlobalObject(

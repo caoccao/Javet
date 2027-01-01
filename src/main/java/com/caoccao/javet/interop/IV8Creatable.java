@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -120,11 +120,13 @@ public interface IV8Creatable {
     V8ValueBooleanObject createV8ValueBooleanObject(boolean booleanValue) throws JavetException;
 
     /**
-     * Create V8 value data view.
+     * Create a DataView over the entire ArrayBuffer or SharedArrayBuffer without
+     * looking up the global DataView constructor. The view tracks changes in buffer length.
      *
-     * @param v8ValueArrayBuffer the V8 value array buffer
+     * @param v8ValueArrayBuffer the backing buffer from this runtime
      * @return the V8 value data view
-     * @throws JavetException the javet exception
+     * @throws IllegalArgumentException if the buffer belongs to a different runtime
+     * @throws JavetException           if the buffer is closed or detached
      * @since 0.7.2
      */
     @CheckReturnValue
@@ -341,16 +343,80 @@ public interface IV8Creatable {
     V8ValueSymbol createV8ValueSymbol(String description, boolean global) throws JavetException;
 
     /**
-     * Create V8 value typed array.
+     * Create a zero-initialized typed array directly in V8 without calling
+     * the JavaScript constructor on the global object. The byte length must
+     * fit in a Java {@code int} so the buffer can be exposed as a {@link ByteBuffer}.
      *
-     * @param type   the type
-     * @param length the length
+     * @param type   the typed array type
+     * @param length the number of elements, zero or greater
      * @return the V8 value typed array
-     * @throws JavetException the javet exception
+     * @throws JavetException if the type is unsupported, the length is invalid or allocation fails
      * @since 0.8.4
      */
     @CheckReturnValue
-    V8ValueTypedArray createV8ValueTypedArray(V8ValueType type, int length) throws JavetException;
+    default V8ValueTypedArray createV8ValueTypedArray(V8ValueType type, int length) throws JavetException {
+        return createV8ValueTypedArray(type, null, 0, length);
+    }
+
+    /**
+     * Create a typed array over the entire ArrayBuffer or SharedArrayBuffer without copying.
+     * The view tracks changes in buffer length.
+     *
+     * @param type               the typed array type
+     * @param v8ValueArrayBuffer the backing buffer from this runtime
+     * @return the typed array view
+     * @throws IllegalArgumentException if the buffer belongs to a different runtime
+     * @throws JavetException           if the type is unsupported, the buffer is null, closed or detached,
+     *                                  or a fixed buffer's byte length is not a multiple of the element size
+     * @since 6.0.6
+     */
+    @CheckReturnValue
+    default V8ValueTypedArray createV8ValueTypedArray(V8ValueType type, V8ValueArrayBuffer v8ValueArrayBuffer)
+            throws JavetException {
+        return createV8ValueTypedArray(type, v8ValueArrayBuffer, 0);
+    }
+
+    /**
+     * Create a typed array from the given byte offset to the end of an ArrayBuffer or
+     * SharedArrayBuffer without copying. For resizable or growable buffers, the view
+     * tracks the number of complete elements available from the offset.
+     *
+     * @param type               the typed array type
+     * @param v8ValueArrayBuffer the backing buffer from this runtime
+     * @param byteOffset         the starting byte offset, aligned to the element size
+     * @return the typed array view
+     * @throws IllegalArgumentException if the buffer belongs to a different runtime
+     * @throws JavetException           if the type is unsupported, the buffer is closed or detached,
+     *                                  the offset or remaining byte length is invalid, or the buffer
+     *                                  is null at offset zero
+     * @throws NullPointerException     if the buffer is null and the byte offset is nonzero
+     * @since 6.0.6
+     */
+    @CheckReturnValue
+    default V8ValueTypedArray createV8ValueTypedArray(
+            V8ValueType type, V8ValueArrayBuffer v8ValueArrayBuffer, int byteOffset) throws JavetException {
+        return createV8ValueTypedArray(type, v8ValueArrayBuffer, byteOffset, -1);
+    }
+
+    /**
+     * Create a typed array over a new zero-initialized buffer or an existing
+     * ArrayBuffer or SharedArrayBuffer. A fixed-length view must fit in the current buffer.
+     *
+     * @param type               the typed array type
+     * @param v8ValueArrayBuffer the backing buffer from this runtime, or null to allocate a new buffer
+     * @param byteOffset         the aligned byte offset, or zero for a new buffer
+     * @param length             the number of elements, or any negative value to omit the length
+     *                           for an existing buffer
+     * @return the typed array view
+     * @throws IllegalArgumentException if the buffer belongs to a different runtime
+     * @throws JavetException           if the type is unsupported, the buffer is closed or detached,
+     *                                  or the offset or length is invalid
+     * @throws NullPointerException     if the buffer is null and the byte offset is nonzero
+     * @since 6.0.6
+     */
+    @CheckReturnValue
+    V8ValueTypedArray createV8ValueTypedArray(
+            V8ValueType type, V8ValueArrayBuffer v8ValueArrayBuffer, int byteOffset, int length) throws JavetException;
 
     /**
      * Create V8 value undefined.

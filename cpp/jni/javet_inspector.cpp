@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -190,7 +190,11 @@ namespace Javet {
             this->name = name;
             auto v8Context = v8Runtime->GetV8LocalContext();
             v8Inspector.reset(v8_inspector::V8Inspector::create(v8Runtime->v8Isolate, this).release());
+#ifdef ENABLE_NODE
             v8Context->SetAlignedPointerInEmbedderData(EMBEDDER_DATA_INDEX, this, v8::kEmbedderDataTypeTagDefault);
+#else
+            v8Context->SetAlignedPointerInEmbedderDataV2(EMBEDDER_DATA_INDEX, this, v8::kEmbedderDataTypeTagDefault);
+#endif
             auto humanReadableName = ConvertFromUtf16StringToStringView(name);
             v8_inspector::V8ContextInfo contextInfo(v8Context, CONTEXT_GROUP_ID, humanReadableName);
             contextInfo.origin = humanReadableName;
@@ -243,7 +247,11 @@ namespace Javet {
         }
 
         void JavetInspectorClient::contextCreated(const V8LocalContext& v8Context) noexcept {
+#ifdef ENABLE_NODE
             v8Context->SetAlignedPointerInEmbedderData(EMBEDDER_DATA_INDEX, this, v8::kEmbedderDataTypeTagDefault);
+#else
+            v8Context->SetAlignedPointerInEmbedderDataV2(EMBEDDER_DATA_INDEX, this, v8::kEmbedderDataTypeTagDefault);
+#endif
             auto humanReadableName = ConvertFromUtf16StringToStringView(name);
             v8_inspector::V8ContextInfo contextInfo(v8Context, CONTEXT_GROUP_ID, humanReadableName);
             contextInfo.origin = humanReadableName;

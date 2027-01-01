@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -158,9 +158,6 @@ namespace Javet {
         switch (awaitMode)
         {
         case RunOnce:
-        case RunTillNoMoreTasks:
-            // UV_RUN_ONCE waits for libuv's backend timeout. Node's per-isolate
-            // platform async handle wakes the loop when V8 tasks are posted.
             uvRunMode = UV_RUN_ONCE;
             break;
         default:
@@ -183,7 +180,8 @@ namespace Javet {
             }
             hasMoreTasks = uv_loop_alive(loop);
             if (awaitMode == RunTillNoMoreTasks && hasMoreTasks) {
-                continue;
+                // Sleep a while to give CPU cycles to other threads.
+                std::this_thread::sleep_for(oneMillisecond);
             }
             else {
                 auto v8Locker = GetUniqueV8Locker();
@@ -705,7 +703,7 @@ namespace Javet {
                 v8PlatformPointer, &errors, args, execArgs);
             if (!nodeCommonSetup) {
                 LOG_ERROR("CreateForSnapshotting failed with " << errors.size() << " error(s).");
-                for (auto& error : errors) {
+                for ([[maybe_unused]] auto& error : errors) {
                     LOG_ERROR("    " << error);
                 }
                 return false;

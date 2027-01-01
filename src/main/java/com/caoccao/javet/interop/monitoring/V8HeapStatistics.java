@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ public final class V8HeapStatistics {
     private final long numberOfDetachedContexts;
     private final long numberOfNativeContexts;
     private final long peakMallocedMemory;
+    private final long totalAllocatedBytes;
     private final long totalAvailableSize;
     private final long totalGlobalHandlesSize;
     private final long totalHeapSize;
@@ -47,6 +48,7 @@ public final class V8HeapStatistics {
      * @param numberOfDetachedContexts the number of detached contexts
      * @param numberOfNativeContexts   the number of native contexts
      * @param peakMallocedMemory       the peak malloced memory
+     * @param totalAllocatedBytes      the cumulative number of bytes allocated on the V8 heap
      * @param totalAvailableSize       the total available size
      * @param totalGlobalHandlesSize   the total global handles size
      * @param totalHeapSize            the total heap size
@@ -54,7 +56,7 @@ public final class V8HeapStatistics {
      * @param totalPhysicalSize        the total physical size
      * @param usedGlobalHandlesSize    the used global handles size
      * @param usedHeapSize             the used heap size
-     * @since 1.0.1
+     * @since 6.0.6
      */
     public V8HeapStatistics(
             long doesZapGarbage,
@@ -64,6 +66,7 @@ public final class V8HeapStatistics {
             long numberOfDetachedContexts,
             long numberOfNativeContexts,
             long peakMallocedMemory,
+            long totalAllocatedBytes,
             long totalAvailableSize,
             long totalGlobalHandlesSize,
             long totalHeapSize,
@@ -78,6 +81,7 @@ public final class V8HeapStatistics {
         this.numberOfDetachedContexts = numberOfDetachedContexts;
         this.numberOfNativeContexts = numberOfNativeContexts;
         this.peakMallocedMemory = peakMallocedMemory;
+        this.totalAllocatedBytes = totalAllocatedBytes;
         this.totalAvailableSize = totalAvailableSize;
         this.totalGlobalHandlesSize = totalGlobalHandlesSize;
         this.totalHeapSize = totalHeapSize;
@@ -158,6 +162,18 @@ public final class V8HeapStatistics {
     }
 
     /**
+     * Gets the total number of bytes allocated on the V8 heap since the isolate was created.
+     * The total includes bytes reclaimed by garbage collection. V8 counts some allocations
+     * in blocks, so individual allocations may leave the total unchanged.
+     *
+     * @return the cumulative number of allocated heap bytes
+     * @since 6.0.6
+     */
+    public long getTotalAllocatedBytes() {
+        return totalAllocatedBytes;
+    }
+
+    /**
      * Gets total available size.
      *
      * @return the total available size
@@ -232,6 +248,7 @@ public final class V8HeapStatistics {
      *
      * @param v8HeapStatistics the V8 heap statistics
      * @return the V8 heap statistics diff
+     * @since 1.0.7
      */
     public V8HeapStatistics minus(V8HeapStatistics v8HeapStatistics) {
         return new V8HeapStatistics(
@@ -242,6 +259,7 @@ public final class V8HeapStatistics {
                 this.numberOfDetachedContexts - v8HeapStatistics.numberOfDetachedContexts,
                 this.numberOfNativeContexts - v8HeapStatistics.numberOfNativeContexts,
                 this.peakMallocedMemory - v8HeapStatistics.peakMallocedMemory,
+                this.totalAllocatedBytes - v8HeapStatistics.totalAllocatedBytes,
                 this.totalAvailableSize - v8HeapStatistics.totalAvailableSize,
                 this.totalGlobalHandlesSize - v8HeapStatistics.totalGlobalHandlesSize,
                 this.totalHeapSize - v8HeapStatistics.totalHeapSize,
@@ -280,6 +298,8 @@ public final class V8HeapStatistics {
             sb.append(", ").append("numberOfNativeContexts = ").append(numberOfNativeContexts);
         if (!ignoreZero || peakMallocedMemory != 0)
             sb.append(", ").append("peakMallocedMemory = ").append(peakMallocedMemory);
+        if (!ignoreZero || totalAllocatedBytes != 0)
+            sb.append(", ").append("totalAllocatedBytes = ").append(totalAllocatedBytes);
         if (!ignoreZero || totalAvailableSize != 0)
             sb.append(", ").append("totalAvailableSize = ").append(totalAvailableSize);
         if (!ignoreZero || totalGlobalHandlesSize != 0)

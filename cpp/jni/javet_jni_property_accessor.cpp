@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -540,6 +540,37 @@ namespace Javet {
             jbooleanArray primitiveFlags) noexcept {
             return getConverted<jlong, ObjectAccessor>(
                 jniEnv, v8Runtime, v8Context, v8LocalValue, v8ValueType, key, keyType, primitiveFlags);
+        }
+
+        jint getObjectPropertyAttributes(
+            JNIEnv* jniEnv,
+            V8Runtime* v8Runtime,
+            const V8LocalContext& v8Context,
+            V8LocalValue v8LocalValue,
+            jint v8ValueType,
+            jobject key,
+            jint keyType) noexcept {
+            V8TryCatch v8TryCatch(v8Runtime->v8Isolate);
+            if (ObjectAccessor::prepareForGet(v8Context, v8LocalValue, v8ValueType)) {
+                auto v8LocalValueKey = Javet::Converter::ToV8Value(
+                    jniEnv, v8Runtime->v8Isolate, v8Context, key, keyType);
+                if (!v8LocalValueKey.IsEmpty()) {
+                    v8::PropertyAttribute attributes;
+                    auto found = v8LocalValue.As<v8::Object>()->GetPropertyAttributes(
+                        v8Context, v8LocalValueKey, &attributes);
+                    if (found.IsJust()) {
+                        return found.FromJust() ? static_cast<jint>(attributes) : -1;
+                    }
+                }
+            }
+            if (v8TryCatch.HasCaught()) {
+                Javet::Exceptions::ThrowJavetExecutionException(jniEnv, v8Runtime, v8Context, v8TryCatch);
+            }
+            else if (!jniEnv->ExceptionCheck() &&
+                !Javet::Exceptions::HandlePendingException(jniEnv, v8Runtime, v8Context)) {
+                Javet::Exceptions::ThrowJavetConverterException(jniEnv, "Failed to get property attributes.");
+            }
+            return -1;
         }
 
         jstring getObjectString(

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -485,6 +485,7 @@ public class TestJavetEnginePool extends BaseTestJavet {
         IV8RuntimeObserver<?> observer =
                 v8Runtime -> v8HeapStatisticsFutureList.add(v8Runtime.getV8HeapStatistics());
         assertEquals(0, javetEnginePool.observe(observer));
+        assertEquals(0, javetEnginePool.getAverageV8HeapStatistics().getTotalAllocatedBytes());
         try (IJavetEngine<?> engine = javetEnginePool.getEngine()) {
             assertEquals(0, javetEnginePool.getIdleEngineCount());
             assertEquals(1, javetEnginePool.getActiveEngineCount());
@@ -525,6 +526,7 @@ public class TestJavetEnginePool extends BaseTestJavet {
         assertEquals(javetEnginePool.getConfig().getPoolMaxSize() - 1, javetEnginePool.getReleasedEngineCount());
         assertEquals(1, javetEnginePool.observe(observer));
         assertEquals(1, v8HeapStatisticsFutureList.size());
+        assertTrue(javetEnginePool.getAverageV8HeapStatistics().getTotalAllocatedBytes() > 0);
         assertNotNull(v8HeapStatisticsFutureList.stream()
                 .map(CompletableFuture::join)
                 .map(V8HeapStatistics::toString)

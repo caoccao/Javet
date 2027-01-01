@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 
 package com.caoccao.javet.values.reference;
 
+import com.caoccao.javet.annotations.CheckReturnValue;
 import com.caoccao.javet.enums.V8ValueType;
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.interop.V8Runtime;
@@ -113,13 +114,15 @@ public class V8ValueDataView extends V8ValueObject {
     }
 
     /**
-     * Gets the underlying ArrayBuffer referenced by this DataView.
+     * Gets the entire backing buffer of this DataView directly from V8,
+     * bypassing the JavaScript {@code buffer} property.
      *
-     * @return the V8 value array buffer
-     * @throws JavetException the javet exception
+     * @return the underlying {@link V8ValueArrayBuffer} or {@link V8ValueSharedArrayBuffer}
+     * @throws JavetException if the buffer cannot be retrieved or is too large for a Java byte buffer
      */
+    @CheckReturnValue
     public V8ValueArrayBuffer getBuffer() throws JavetException {
-        return get(PROPERTY_BUFFER);
+        return checkV8Runtime().getV8Internal().arrayBufferViewGetBuffer(this);
     }
 
     /**

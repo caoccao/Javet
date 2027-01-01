@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +27,7 @@ import com.caoccao.javet.node.modules.NodeModuleProcess;
 import com.caoccao.javet.utils.JavetOSUtils;
 import com.caoccao.javet.values.reference.V8ValueArray;
 import com.caoccao.javet.values.reference.V8ValueError;
+import com.caoccao.javet.values.reference.V8ValueFunction;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,9 @@ import java.io.File;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
@@ -89,6 +93,34 @@ public class TestNodeRuntime extends BaseTestJavet {
     protected void registerFinalizers(NodeRuntime runtime, String finalizer) throws JavetException {
         runtime.getExecutor("globalThis.registry = new FinalizationRegistry(" + finalizer + ");\n" +
                 "for (let i = 0; i < 1000; i++) registry.register({}, i);").executeVoid();
+    }
+
+    /**
+     * Issue 575: a call from another thread must be able to cancel a timer during await().
+     */
+    @Test
+    public void testAwaitAllowsCrossThreadCall() throws Exception {
+        CountDownLatch eventLoopStartedLatch = new CountDownLatch(1);
+        nodeRuntime.setConverter(new JavetProxyConverter());
+        nodeRuntime.getGlobalObject().set("eventLoopStartedLatch", eventLoopStartedLatch);
+        try (V8ValueFunction cancelTimerFunction = nodeRuntime.getExecutor(
+                "let hasTimerFired = false;\n" +
+                "const timerHandle = setTimeout(() => { hasTimerFired = true; }, 5000);\n" +
+                "setImmediate(() => eventLoopStartedLatch.countDown());\n" +
+                "() => { clearTimeout(timerHandle); return !hasTimerFired; }").execute()) {
+            FutureTask<Boolean> cancelTimerTask = new FutureTask<>(() -> {
+                assertTrue(eventLoopStartedLatch.await(5, TimeUnit.SECONDS));
+                // Allow the loop to resume polling after the setImmediate callback.
+                TimeUnit.MILLISECONDS.sleep(50);
+                return cancelTimerFunction.callBoolean(null);
+            });
+            new Thread(cancelTimerTask).start();
+            assertFalse(nodeRuntime.await());
+            assertTrue(cancelTimerTask.get(5, TimeUnit.SECONDS), "The cross-thread call should run before the timer fires.");
+        } finally {
+            nodeRuntime.getGlobalObject().delete("eventLoopStartedLatch");
+            nodeRuntime.lowMemoryNotification();
+        }
     }
 
     @Test
@@ -314,7 +346,7 @@ public class TestNodeRuntime extends BaseTestJavet {
         Path path4 = nodeModuleProcess.getWorkingDirectory().toPath();
         assertNotEquals(path1.toAbsolutePath().toString(), path3.toAbsolutePath().toString());
         assertEquals(path1.toAbsolutePath().toString(), path4.toAbsolutePath().toString());
-        assertEquals("v26.14.0", nodeModuleProcess.getVersion());
+        assertEquals("v26.15.1", nodeModuleProcess.getVersion());
     }
 
     @Test

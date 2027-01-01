@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026. caoccao.com Sam Cao
+# Copyright (c) 2021-2027. caoccao.com Sam Cao
 # All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -70,6 +70,10 @@ list(APPEND importLibraries
     abseil ada brotli cares crdtp highway histogram llhttp merve nbytes ncrypto ncrypto_engine nghttp2 node_base openssl simdjson simdutf sqlite torque_base uvwasi
     v8_base_without_compiler v8_compiler v8_init v8_initializers
     v8_libbase v8_libplatform v8_snapshot v8_zlib zlib zstd)
+# On Intel macOS, llhttp_execute dispatches to a parser in a separate archive.
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64")
+    list(APPEND importLibraries llhttp_sse42)
+endif()
 # lief
 # LIEF backs single executable applications, which Node.js only builds for
 # macOS, Linux and Windows (node_use_lief in configure.py).

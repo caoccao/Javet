@@ -17,6 +17,14 @@ JNIEXPORT void JNICALL Java_com_caoccao_javet_interop_V8Native_allowCodeGenerati
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferCopyBytes
+ * Signature: (JJIIJI)I
+ */
+JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCopyBytes
+  (JNIEnv *, jobject, jlong, jlong, jint, jint, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    arrayBufferCreate
  * Signature: (JI)Ljava/lang/Object;
  */
@@ -30,6 +38,62 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCre
  */
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferCreate__JLjava_nio_ByteBuffer_2
   (JNIEnv *, jobject, jlong, jobject);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferGetByteLength
+ * Signature: (JJ)I
+ */
+JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferGetByteLength
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferGetMaxByteLength
+ * Signature: (JJ)J
+ */
+JNIEXPORT jlong JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferGetMaxByteLength
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferIsDetachable
+ * Signature: (JJ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsDetachable
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferIsDetached
+ * Signature: (JJ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsDetached
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferIsImmutable
+ * Signature: (JJ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsImmutable
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferIsResizableByUserJavaScript
+ * Signature: (JJ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferIsResizableByUserJavaScript
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    arrayBufferViewGetBuffer
+ * Signature: (JJI)Ljava/lang/Object;
+ */
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_arrayBufferViewGetBuffer
+  (JNIEnv *, jobject, jlong, jlong, jint);
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
@@ -177,6 +241,14 @@ JNIEXPORT jlong JNICALL Java_com_caoccao_javet_interop_V8Native_createV8Runtime
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    dataViewCreate
+ * Signature: (JJ)Ljava/lang/Object;
+ */
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_dataViewCreate
+  (JNIEnv *, jobject, jlong, jlong);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    doubleObjectCreate
  * Signature: (JD)Ljava/lang/Object;
  */
@@ -318,6 +390,14 @@ JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_functionGetJSScop
  */
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_functionGetScopeInfos
   (JNIEnv *, jobject, jlong, jlong, jint, jboolean, jboolean);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    functionGetScriptMetadata
+ * Signature: (JJI)Ljava/lang/Object;
+ */
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_functionGetScriptMetadata
+  (JNIEnv *, jobject, jlong, jlong, jint);
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
@@ -809,6 +889,14 @@ JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetIdentity
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    moduleGetModuleRequests
+ * Signature: (JJI)[Ljava/lang/Object;
+ */
+JNIEXPORT jobjectArray JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetModuleRequests
+  (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
  * Method:    moduleGetNamespace
  * Signature: (JJI)Ljava/lang/Object;
  */
@@ -845,6 +933,14 @@ JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_moduleGetStatus
  * Signature: (JJI)Z
  */
 JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_moduleInstantiate
+  (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    moduleIsGraphAsync
+ * Signature: (JJI)Z
+ */
+JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_moduleIsGraphAsync
   (JNIEnv *, jobject, jlong, jlong, jint);
 
 /*
@@ -957,6 +1053,14 @@ JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_objectGetPriva
  * Signature: (JJILjava/lang/Object;I)Ljava/lang/Object;
  */
 JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_objectGetProperty
+  (JNIEnv *, jobject, jlong, jlong, jint, jobject, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    objectGetPropertyAttributes
+ * Signature: (JJILjava/lang/Object;I)I
+ */
+JNIEXPORT jint JNICALL Java_com_caoccao_javet_interop_V8Native_objectGetPropertyAttributes
   (JNIEnv *, jobject, jlong, jlong, jint, jobject, jint);
 
 /*
@@ -1598,6 +1702,22 @@ JNIEXPORT jboolean JNICALL Java_com_caoccao_javet_interop_V8Native_throwError__J
  */
 JNIEXPORT jstring JNICALL Java_com_caoccao_javet_interop_V8Native_toString
   (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    typedArrayCopyContents
+ * Signature: (JJI)[B
+ */
+JNIEXPORT jbyteArray JNICALL Java_com_caoccao_javet_interop_V8Native_typedArrayCopyContents
+  (JNIEnv *, jobject, jlong, jlong, jint);
+
+/*
+ * Class:     com_caoccao_javet_interop_V8Native
+ * Method:    typedArrayCreate
+ * Signature: (JJIII)Ljava/lang/Object;
+ */
+JNIEXPORT jobject JNICALL Java_com_caoccao_javet_interop_V8Native_typedArrayCreate
+  (JNIEnv *, jobject, jlong, jlong, jint, jint, jint);
 
 /*
  * Class:     com_caoccao_javet_interop_V8Native

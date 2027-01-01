@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,10 +38,36 @@ class V8Native implements IV8Native {
     public native void allowCodeGenerationFromStrings(long v8RuntimeHandle, boolean allow);
 
     @Override
+    public native int arrayBufferCopyBytes(
+            long v8RuntimeHandle, long sourceV8ValueHandle, int sourceStart, int bytesToCopy,
+            long targetV8ValueHandle, int targetStart);
+
+    @Override
     public native Object arrayBufferCreate(long v8RuntimeHandle, int length);
 
     @Override
     public native Object arrayBufferCreate(long v8RuntimeHandle, ByteBuffer byteBuffer);
+
+    @Override
+    public native int arrayBufferGetByteLength(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native long arrayBufferGetMaxByteLength(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native boolean arrayBufferIsDetachable(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native boolean arrayBufferIsDetached(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native boolean arrayBufferIsImmutable(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native boolean arrayBufferIsResizableByUserJavaScript(long v8RuntimeHandle, long v8ValueHandle);
+
+    @Override
+    public native Object arrayBufferViewGetBuffer(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
     public native Object arrayCreate(long v8RuntimeHandle);
@@ -101,6 +127,9 @@ class V8Native implements IV8Native {
 
     @Override
     public native long createV8Runtime(Object runtimeOptions);
+
+    @Override
+    public native Object dataViewCreate(long v8RuntimeHandle, long v8ValueHandle);
 
     @Override
     public native Object doubleObjectCreate(long v8RuntimeHandle, double doubleValue);
@@ -169,6 +198,9 @@ class V8Native implements IV8Native {
     public native Object functionGetScopeInfos(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType,
             boolean includeGlobalVariables, boolean includeScopeTypeGlobal);
+
+    @Override
+    public native Object functionGetScriptMetadata(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
     public native Object functionGetScriptSource(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
@@ -385,6 +417,9 @@ class V8Native implements IV8Native {
     public native int moduleGetIdentityHash(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
+    public native Object[] moduleGetModuleRequests(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    @Override
     public native Object moduleGetNamespace(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
@@ -398,6 +433,9 @@ class V8Native implements IV8Native {
 
     @Override
     public native boolean moduleInstantiate(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    @Override
+    public native boolean moduleIsGraphAsync(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
 
     @Override
     public native boolean moduleIsSourceTextModule(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
@@ -451,6 +489,10 @@ class V8Native implements IV8Native {
 
     @Override
     public native Object objectGetProperty(
+            long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
+
+    @Override
+    public native int objectGetPropertyAttributes(
             long v8RuntimeHandle, long v8ValueHandle, int v8ValueType, Object key, int keyType);
 
     @Override
@@ -728,6 +770,13 @@ class V8Native implements IV8Native {
 
     @Override
     public native String toString(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    @Override
+    public native byte[] typedArrayCopyContents(long v8RuntimeHandle, long v8ValueHandle, int v8ValueType);
+
+    @Override
+    public native Object typedArrayCreate(
+            long v8RuntimeHandle, long v8ValueArrayBufferHandle, int v8ValueType, int byteOffset, int length);
 
     @Override
     public native boolean unlockV8Runtime(long v8RuntimeHandle);

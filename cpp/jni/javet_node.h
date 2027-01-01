@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -153,6 +153,7 @@ namespace perfetto {
 #pragma comment(lib, "Iphlpapi.lib")
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "synchronization.lib")
 #pragma comment(lib, "Psapi.lib")
 #pragma comment(lib, "User32.lib")
 #pragma comment(lib, "Userenv.lib")

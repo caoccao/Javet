@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -303,9 +303,10 @@ public class V8Scope implements IV8Creatable, IJavetClosable {
     }
 
     @Override
-    public V8ValueTypedArray createV8ValueTypedArray(V8ValueType type, int length) throws JavetException {
+    public V8ValueTypedArray createV8ValueTypedArray(
+            V8ValueType type, V8ValueArrayBuffer v8ValueArrayBuffer, int byteOffset, int length) throws JavetException {
         Objects.requireNonNull(v8Runtime, ERROR_MESSAGE_V8_RUNTIME_CANNOT_BE_EMPTY);
-        return add(v8Runtime.createV8ValueTypedArray(type, length));
+        return add(v8Runtime.createV8ValueTypedArray(type, v8ValueArrayBuffer, byteOffset, length));
     }
 
     @Override

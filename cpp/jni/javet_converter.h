@@ -1,5 +1,5 @@
 /*
- *   Copyright (c) 2021-2026. caoccao.com Sam Cao
+ *   Copyright (c) 2021-2027. caoccao.com Sam Cao
  *   All rights reserved.
 
  *   Licensed under the Apache License, Version 2.0 (the "License");
@@ -57,6 +57,9 @@ namespace Javet {
 
         extern jclass jclassByteBuffer;
         extern jclass jclassString;
+
+        extern jclass jclassIV8ValueFunctionScriptMetadata;
+        extern jmethodID jmethodIDIV8ValueFunctionScriptMetadataConstructor;
 
         extern jclass jclassIV8ValueFunctionScriptSource;
         extern jmethodID jmethodIDIV8ValueFunctionScriptSourceConstructor;
@@ -170,10 +173,20 @@ namespace Javet {
             const V8Runtime* v8Runtime,
             const V8LocalModule& v8Module) noexcept;
 
-        jobject ToExternalV8Script(
+        [[nodiscard]] jobject ToExternalV8Module(
             JNIEnv* jniEnv,
             const V8Runtime* v8Runtime,
-            const V8LocalScript& v8Script) noexcept;
+            const Compiler::ModuleCompileResult& compileResult) noexcept;
+
+        [[nodiscard]] jobjectArray ToExternalV8ModuleRequests(
+            JNIEnv* jniEnv,
+            V8Isolate* v8Isolate,
+            const V8LocalFixedArray& v8ModuleRequests) noexcept;
+
+        [[nodiscard]] jobject ToExternalV8Script(
+            JNIEnv* jniEnv,
+            const V8Runtime* v8Runtime,
+            const Compiler::ScriptCompileResult& compileResult) noexcept;
 
         jobject ToExternalV8Value(
             JNIEnv* jniEnv,
@@ -208,6 +221,12 @@ namespace Javet {
             jobjectArray v8Values,
             const int startIndex,
             const int endIndex) noexcept;
+
+        [[nodiscard]] jobject ToExternalV8ValueFunction(
+            JNIEnv* jniEnv,
+            V8Runtime* v8Runtime,
+            const V8LocalContext& v8Context,
+            const Compiler::FunctionCompileResult& compileResult) noexcept;
 
         jobject ToExternalV8ValueGlobalObject(
             JNIEnv* jniEnv,

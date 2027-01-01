@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 env:
-  JAVET_V8_VERSION: 15.9.128.65
-  JAVET_VERSION: 6.0.5
+  JAVET_V8_VERSION: 16.0.141.32
+  JAVET_VERSION: 6.0.6
   TEMPORAL_VERSION: 0.2.3
   ROOT: /home/runner/work/Javet
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026. caoccao.com Sam Cao
+ * Copyright (c) 2021-2027. caoccao.com Sam Cao
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,6 +49,20 @@ public class TestV8HeapStatistics extends BaseTestJavetRuntime {
     }
 
     @Test
+    public void testGetTotalAllocatedBytes() throws JavetException {
+        V8HeapStatistics before = v8Runtime.getV8HeapStatistics().join();
+        v8Runtime.getExecutor("new Array(65536).fill(1)").executeVoid();
+        V8HeapStatistics after = v8Runtime.getV8HeapStatistics().join();
+        long allocatedBytes = after.getTotalAllocatedBytes() - before.getTotalAllocatedBytes();
+        assertTrue(allocatedBytes > 0);
+        assertEquals(allocatedBytes, after.minus(before).getTotalAllocatedBytes());
+        assertTrue(after.toString(true).contains("totalAllocatedBytes = " + after.getTotalAllocatedBytes()));
+        assertFalse(after.minus(after).toString(true).contains("totalAllocatedBytes"));
+        v8Runtime.lowMemoryNotification();
+        assertTrue(v8Runtime.getV8HeapStatistics().join().getTotalAllocatedBytes() >= after.getTotalAllocatedBytes());
+    }
+
+    @Test
     public void testGetV8HeapStatistics() {
         V8StatisticsFuture<V8HeapStatistics> v8HeapStatisticsFuture =
                 (V8StatisticsFuture<V8HeapStatistics>) v8Runtime.getV8HeapStatistics();
@@ -65,6 +79,7 @@ public class TestV8HeapStatistics extends BaseTestJavetRuntime {
         assertEquals(0, v8HeapStatistics.getNumberOfDetachedContexts());
         assertTrue(v8HeapStatistics.getNumberOfNativeContexts() > 0);
         assertTrue(v8HeapStatistics.getPeakMallocedMemory() > 0);
+        assertTrue(v8HeapStatistics.getTotalAllocatedBytes() > 0);
         assertTrue(v8HeapStatistics.getTotalAvailableSize() > 0);
         assertTrue(v8HeapStatistics.getTotalGlobalHandlesSize() > 0);
         assertTrue(v8HeapStatistics.getTotalHeapSize() > 0);
